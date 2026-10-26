@@ -577,57 +577,85 @@ const isStandalone = () => (window.matchMedia && matchMedia('(display-mode: stan
    사진 저장소 (IndexedDB, 실패 시 메모리)
    ========================================================= */
 const PhotoDB = (() => {
+  // 아이폰은 앱을 나갔다 오면 저장소 연결이 끊기는 경우가 있어,
+  // 실패하면 연결을 새로 열어 한 번 더 시도합니다.
   let dbp = null;
   const mem = new Map();
   const cache = new Map();
   function open() {
     if (dbp) return dbp;
-    dbp = new Promise(resolve => {
+    const p = new Promise(resolve => {
+      let done = false;
+      const finish = db => { if (!done) { done = true; resolve(db); } };
       try {
         const r = indexedDB.open('mwomeokji-photos', 1);
         r.onupgradeneeded = () => r.result.createObjectStore('photos');
-        r.onsuccess = () => resolve(r.result);
-        r.onerror = () => resolve(null);
-        r.onblocked = () => resolve(null);
-      } catch (e) { resolve(null); }
+        r.onsuccess = () => {
+          const db = r.result;
+          db.onclose = () => { if (dbp === p) dbp = null; };
+          db.onversionchange = () => { try { db.close(); } catch (e) {} if (dbp === p) dbp = null; };
+          finish(db);
+        };
+        r.onerror = () => finish(null);
+        r.onblocked = () => finish(null);
+        setTimeout(() => finish(null), 5000);
+      } catch (e) { finish(null); }
     });
-    return dbp;
+    dbp = p;
+    p.then(db => { if (!db && dbp === p) dbp = null; });
+    return p;
   }
-  function tx(db, mode, fn) {
+  function reset() {
+    const old = dbp; dbp = null;
+    if (old) old.then(db => { try { db && db.close(); } catch (e) {} });
+  }
+  function txOnce(db, mode, fn) {
     return new Promise(resolve => {
       try {
         const t = db.transaction('photos', mode);
         const req = fn(t.objectStore('photos'));
-        t.oncomplete = () => resolve(req ? req.result : undefined);
-        t.onerror = () => resolve(undefined);
-        t.onabort = () => resolve(undefined);
-      } catch (e) { resolve(undefined); }
+        t.oncomplete = () => resolve({ ok: true, v: req ? req.result : undefined });
+        t.onerror = () => resolve({ ok: false });
+        t.onabort = () => resolve({ ok: false });
+      } catch (e) { resolve({ ok: false }); }
     });
   }
+  async function run(mode, fn) {
+    for (let i = 0; i < 3; i++) {
+      const db = await open();
+      if (db) {
+        const r = await txOnce(db, mode, fn);
+        if (r.ok) return r;
+      }
+      reset();
+      await new Promise(r => setTimeout(r, 150 * (i + 1)));
+    }
+    return { ok: false };
+  }
+  // 앱으로 돌아올 때마다 연결을 새로 엽니다
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reset(); });
+  window.addEventListener('pageshow', e => { if (e.persisted) reset(); });
   return {
     async put(id, data) {
-      cache.set(id, data);
-      const db = await open();
-      if (!db) { mem.set(id, data); return; }
-      await tx(db, 'readwrite', s => s.put(data, id));
+      const r = await run('readwrite', s => s.put(data, id));
+      if (r.ok) { cache.set(id, data); mem.delete(id); }
+      return r.ok;
     },
     async get(id) {
       if (cache.has(id)) return cache.get(id);
-      const db = await open();
-      if (!db) return mem.get(id) || null;
-      const v = await tx(db, 'readonly', s => s.get(id));
+      if (mem.has(id)) return mem.get(id);
+      const r = await run('readonly', s => s.get(id));
+      const v = r.ok ? r.v : null;
       if (v) cache.set(id, v);
       return v || null;
     },
     async del(id) {
       cache.delete(id); mem.delete(id);
-      const db = await open();
-      if (db) await tx(db, 'readwrite', s => s.delete(id));
+      await run('readwrite', s => s.delete(id));
     },
     async clear() {
       cache.clear(); mem.clear();
-      const db = await open();
-      if (db) await tx(db, 'readwrite', s => s.clear());
+      await run('readwrite', s => s.clear());
     }
   };
 })();
@@ -645,7 +673,14 @@ function compressImage(file, max = 1280, quality = 0.72) {
       URL.revokeObjectURL(url);
       resolve(c.toDataURL('image/jpeg', quality));
     };
-    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('image')); };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      // 일부 아이폰 사진은 파일로 한 번 더 읽으면 열림
+      const fr = new FileReader();
+      fr.onload = () => { img.onerror = () => reject(new Error('image')); img.src = fr.result; };
+      fr.onerror = () => reject(new Error('image'));
+      fr.readAsDataURL(file);
+    };
     img.src = url;
   });
 }
@@ -1180,17 +1215,17 @@ async function addPhotos(fileList) {
   if (!files.length) return;
   if (files.length > room) toast(`사진은 최대 ${MAX_PHOTOS}장까지 넣을 수 있어요`);
   toast('사진 넣는 중…');
-  let failed = 0;
+  let failed = 0, unsaved = 0;
   for (const f of files.slice(0, room)) {
-    try {
-      const data = await compressImage(f);
-      const id = uid();
-      await PhotoDB.put(id, data);
-      form.photos.push(id); form.added.push(id);
-    } catch (err) { failed++; }
+    let data;
+    try { data = await compressImage(f); } catch (err) { failed++; continue; }
+    const id = uid();
+    if (await PhotoDB.put(id, data)) { form.photos.push(id); form.added.push(id); }
+    else unsaved++;
   }
   renderFormPhotos(); refreshIcons();
-  if (failed) toast('일부 사진을 열지 못했어요. JPG나 PNG로 다시 시도해 주세요', 'error');
+  if (unsaved) toast('사진을 저장하지 못했어요. 앱을 완전히 닫았다가 다시 열고 시도해 주세요', 'error');
+  else if (failed) toast('일부 사진을 열지 못했어요. 다른 사진으로 다시 시도해 주세요', 'error');
   else $('#toast').classList.add('hidden');
 }
 ['#photoCam', '#photoPick'].forEach(sel => $(sel).addEventListener('change', e => {
