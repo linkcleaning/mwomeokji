@@ -173,6 +173,7 @@
 
 <!-- ===== 본문 ===== -->
 <main class="max-w-md mx-auto px-4 pt-3 list-pad">
+  <section id="courseStrip" class="hidden mb-4" aria-label="내 코스"></section>
   <div id="backupBanner" class="hidden mb-3"></div>
   <div id="resultInfo" class="text-sm font-semibold text-slate-600 mb-2"></div>
   <div id="list" class="grid gap-3"></div>
@@ -410,6 +411,72 @@
 </div>
 
 <!-- ===== 설정/백업 시트 ===== -->
+<!-- ===== 코스 보기 ===== -->
+<div id="courseSheet" class="hidden fixed inset-0 z-40">
+  <div class="absolute inset-0 bg-slate-900/50" data-close-sheet></div>
+  <div class="absolute bottom-0 inset-x-0 flex justify-center">
+    <div class="sheet sheet-enter w-full max-w-md bg-white rounded-t-3xl flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between gap-2 px-5 pt-4 pb-3 border-b border-slate-200">
+        <h2 id="courseTitle" class="text-xl font-extrabold min-w-0 truncate">코스</h2>
+        <button type="button" data-close-sheet class="w-11 h-11 -mr-2 rounded-xl flex items-center justify-center text-slate-600 hover:bg-slate-100 shrink-0" aria-label="닫기">
+          <i data-lucide="x" class="w-6 h-6"></i>
+        </button>
+      </div>
+      <div id="courseBody" class="flex-1 overflow-y-auto px-5 py-4"></div>
+      <div class="px-5 pt-3 safe-bottom border-t border-slate-200 bg-white grid grid-cols-3 gap-2">
+        <button type="button" data-caction="edit" class="h-12 rounded-xl bg-slate-100 text-slate-800 font-bold flex items-center justify-center gap-1.5"><i data-lucide="pencil" class="w-4 h-4"></i>수정</button>
+        <button type="button" data-caction="share" class="h-12 rounded-xl bg-orange-500 text-white font-bold flex items-center justify-center gap-1.5"><i data-lucide="share-2" class="w-4 h-4"></i>공유</button>
+        <button type="button" data-caction="delete" class="h-12 rounded-xl bg-red-50 text-red-600 font-bold flex items-center justify-center gap-1.5"><i data-lucide="trash-2" class="w-4 h-4"></i>삭제</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 코스 만들기/수정 ===== -->
+<div id="courseEditSheet" class="hidden fixed inset-0 z-40">
+  <div class="absolute inset-0 bg-slate-900/50" data-close-sheet></div>
+  <div class="absolute bottom-0 inset-x-0 flex justify-center">
+    <div class="sheet sheet-enter w-full max-w-md bg-white rounded-t-3xl flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between gap-2 px-5 pt-4 pb-3 border-b border-slate-200">
+        <h2 id="courseEditTitle" class="text-xl font-extrabold min-w-0 truncate">새 코스</h2>
+        <button type="button" data-close-sheet class="w-11 h-11 -mr-2 rounded-xl flex items-center justify-center text-slate-600 hover:bg-slate-100 shrink-0" aria-label="닫기">
+          <i data-lucide="x" class="w-6 h-6"></i>
+        </button>
+      </div>
+      <div id="courseEditScroll" class="flex-1 overflow-y-auto px-5 py-4 space-y-5">
+        <div>
+          <label for="cName" class="block text-sm font-bold text-slate-700 mb-1.5">코스 이름 <span class="text-orange-600">*</span></label>
+          <input id="cName" type="text" maxlength="40" placeholder="예: 애월 점심 → 바다 카페" autocomplete="off"
+            class="w-full h-12 px-3 rounded-xl border-2 border-slate-300 focus:border-orange-500 outline-none font-semibold" />
+        </div>
+        <div>
+          <p class="text-sm font-bold text-slate-700 mb-1.5">코스 순서 <span id="cCount" class="font-medium text-slate-500"></span></p>
+          <ol id="cStops" class="space-y-1.5"></ol>
+        </div>
+        <div>
+          <p class="text-sm font-bold text-slate-700 mb-1.5">담을 곳 고르기 <span class="font-medium text-slate-500">(누른 순서대로 들어가요)</span></p>
+          <div class="relative mb-2">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <input id="cSearch" type="search" placeholder="상호·동네 검색" autocomplete="off"
+              class="w-full h-11 pl-9 pr-3 rounded-xl bg-slate-100 border-2 border-transparent focus:border-orange-500 focus:bg-white outline-none" />
+          </div>
+          <div id="cPicker" class="space-y-1.5"></div>
+        </div>
+        <div>
+          <label for="cMemo" class="block text-sm font-bold text-slate-700 mb-1.5">메모</label>
+          <textarea id="cMemo" rows="2" maxlength="200" placeholder="예: 현장 끝나고 점심, 오후 미팅 전 커피"
+            class="w-full px-3 py-2.5 rounded-xl border-2 border-slate-300 focus:border-orange-500 outline-none resize-none leading-relaxed"></textarea>
+        </div>
+      </div>
+      <div class="px-5 pt-3 safe-bottom border-t border-slate-200 bg-white">
+        <button type="button" id="btnCourseSave" class="w-full h-14 rounded-2xl bg-orange-500 active:scale-[.98] transition text-white text-lg font-extrabold flex items-center justify-center gap-2">
+          <i data-lucide="check" class="w-6 h-6"></i><span>코스 저장</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div id="settingsSheet" class="hidden fixed inset-0 z-40">
   <div class="absolute inset-0 bg-slate-900/50" data-close-sheet></div>
   <div class="absolute bottom-0 inset-x-0 flex justify-center">
@@ -1047,6 +1114,7 @@ function render() {
   renderTypeTabs();
   renderRegionChips();
   renderBackupBanner();
+  renderCourses();
   renderList();
   refreshIcons();
 }
@@ -1054,7 +1122,7 @@ function render() {
 /* =========================================================
    시트(모달) + 뒤로가기
    ========================================================= */
-const sheets = ['#formSheet', '#settingsSheet', '#installSheet', '#photoViewer'];
+const sheets = ['#formSheet', '#settingsSheet', '#installSheet', '#photoViewer', '#courseSheet', '#courseEditSheet'];
 function openSheet(sel) {
   const el = $(sel);
   el.classList.remove('hidden');
@@ -1597,6 +1665,7 @@ document.addEventListener('click', e => {
       if (!ok) return;
       it.photos.forEach(pid => PhotoDB.del(pid));
       items = items.filter(x => x.id !== id);
+      dropFromCourses([id]);
       saveItems(); render(); toast('삭제했습니다');
     });
   } else if (action === 'reset') {
@@ -1607,6 +1676,7 @@ document.addEventListener('click', e => {
   else if (action === 'snooze') { meta.bannerSnooze = Date.now() + 3 * 86400000; saveMeta(); renderBackupBanner(); }
   else if (action === 'clear-samples') {
     items.filter(x => x.sample).forEach(x => x.photos.forEach(pid => PhotoDB.del(pid)));
+    dropFromCourses(items.filter(x => x.sample).map(x => x.id));
     items = items.filter(x => !x.sample); saveItems(); render(); toast('예시 카드를 지웠습니다');
   }
 });
@@ -1679,6 +1749,292 @@ $('#btnInstall').addEventListener('click', async () => {
 $('#btnInstallNow').addEventListener('click', async () => { if (await runInstall()) closeSheet(); });
 
 /* =========================================================
+   코스 — 저장한 식당·카페를 순서대로 묶어 하루 동선 만들기
+   ========================================================= */
+const COURSE_KEY = 'jeju-bapjip:courses';
+const MAX_STOPS = 12;
+function normCourse(c) {
+  if (!c || typeof c !== 'object') return null;
+  const name = str(c.name, 40);
+  if (!name) return null;
+  return {
+    id: String(c.id || uid()), name, memo: str(c.memo, 200),
+    stops: Array.isArray(c.stops) ? [...new Set(c.stops.map(String))].slice(0, MAX_STOPS) : [],
+    createdAt: Number(c.createdAt) || Date.now(), updatedAt: Number(c.updatedAt) || Date.now()
+  };
+}
+let courses = (() => {
+  try { const r = JSON.parse(localStorage.getItem(COURSE_KEY) || '[]'); return Array.isArray(r) ? r.map(normCourse).filter(Boolean) : []; }
+  catch (e) { return []; }
+})();
+function saveCourses() {
+  try { localStorage.setItem(COURSE_KEY, JSON.stringify(courses)); return true; }
+  catch (e) { toast('코스 저장 실패: 기기 저장공간을 확인해 주세요', 'error'); return false; }
+}
+function dropFromCourses(ids) {
+  const set = new Set(ids); let changed = false;
+  courses.forEach(c => { const n = c.stops.filter(x => !set.has(x)); if (n.length !== c.stops.length) { c.stops = n; changed = true; } });
+  if (changed) saveCourses();
+}
+const placeById = id => items.find(x => x.id === id);
+const courseStops = c => c.stops.map(placeById).filter(Boolean);
+const hasXY = p => p && p.lat != null && p.lng != null;
+const fmtDist = m => m < 1000 ? `${Math.max(10, Math.round(m / 10) * 10)}m` : `${(m / 1000).toFixed(m < 10000 ? 1 : 0)}km`;
+// 직선거리 × 1.3 을 도로거리로 어림, 차 35km/h · 걷기 4km/h
+function legInfo(a, b) {
+  if (!hasXY(a) || !hasXY(b)) return null;
+  const road = distM(a.lat, a.lng, b.lat, b.lng) * 1.3;
+  return { road, drive: Math.max(1, Math.round(road / 35000 * 60)), walk: Math.round(road / 4000 * 60) };
+}
+function courseSummary(stops) {
+  let road = 0, drive = 0, known = 0;
+  for (let i = 1; i < stops.length; i++) { const l = legInfo(stops[i - 1], stops[i]); if (l) { road += l.road; drive += l.drive; known++; } }
+  return { road, drive, known, legs: Math.max(0, stops.length - 1) };
+}
+const kakaoTo = p => hasXY(p) ? `https://map.kakao.com/link/to/${encodeURIComponent(p.name)},${p.lat},${p.lng}`
+  : `https://map.kakao.com/link/search/${encodeURIComponent(`${p.name} ${p.city === 'other' ? (p.area || '') : '제주'}`.trim())}`;
+const kakaoLeg = (a, b) => hasXY(a) && hasXY(b)
+  ? `https://map.kakao.com/link/from/${encodeURIComponent(a.name)},${a.lat},${a.lng}/to/${encodeURIComponent(b.name)},${b.lat},${b.lng}`
+  : kakaoTo(b);
+const firstMenu = p => (p.menus || '').split('\n').map(x => x.trim()).filter(Boolean)[0] || '';
+
+function renderCourses() {
+  const el = $('#courseStrip');
+  const real = items.filter(x => !x.sample).length;
+  if (!courses.length && items.length < 2) { el.classList.add('hidden'); el.innerHTML = ''; return; }
+  el.classList.remove('hidden');
+  const head = `<div class="flex items-center justify-between mb-2">
+      <h2 class="text-[16px] font-extrabold flex items-center gap-1.5"><i data-lucide="route" class="w-5 h-5 text-orange-600"></i>내 코스${courses.length ? `<span class="text-sm font-bold text-slate-400">${courses.length}</span>` : ''}</h2>
+      <button type="button" data-caction="new" class="h-9 px-3 rounded-lg bg-orange-50 border border-orange-200 text-orange-700 text-sm font-bold flex items-center gap-1 active:bg-orange-100"><i data-lucide="plus" class="w-4 h-4"></i>새 코스</button>
+    </div>`;
+  if (!courses.length) {
+    el.innerHTML = head + `<button type="button" data-caction="new" class="w-full rounded-2xl border-2 border-dashed border-orange-300 bg-white px-4 py-3 text-left flex items-center gap-3 active:bg-orange-50">
+        <span class="w-11 h-11 rounded-xl bg-orange-100 text-orange-600 flex items-center justify-center shrink-0"><i data-lucide="waypoints" class="w-6 h-6"></i></span>
+        <span class="min-w-0"><span class="block font-extrabold text-[15px]">저장한 곳을 이어서 코스로</span>
+        <span class="block text-[13px] text-slate-600 font-medium break-keep">"애월 해장국 → 바다 카페"처럼 묶어 두면 거리와 길찾기가 한 번에 나와요</span></span>
+      </button>`;
+    return;
+  }
+  const sorted = [...courses].sort((a, b) => b.updatedAt - a.updatedAt);
+  el.innerHTML = head + `<div class="flex gap-2.5 overflow-x-auto no-scrollbar -mx-4 px-4 pb-1 snap-x">${sorted.map(c => {
+    const st = courseStops(c);
+    const cover = st.find(p => p.photos.length);
+    const sum = courseSummary(st);
+    const names = st.slice(0, 3).map(p => esc(p.name)).join(' → ') + (st.length > 3 ? ' …' : '');
+    return `<button type="button" data-caction="open" data-cid="${esc(c.id)}" class="snap-start shrink-0 w-[168px] rounded-2xl bg-white border border-slate-200 shadow-sm overflow-hidden text-left active:scale-[.98] transition">
+      <span class="relative block aspect-[4/3] bg-gradient-to-br from-amber-300 to-orange-500" ${cover ? 'data-photo-wrap' : ''}>
+        ${cover ? `<img data-photo-id="${esc(cover.photos[0])}" alt="" class="absolute inset-0 w-full h-full object-cover" />` : `<i data-lucide="waypoints" class="absolute inset-0 m-auto w-10 h-10 text-white/90"></i>`}
+        <span class="absolute left-2 top-2 h-6 px-2 rounded-md bg-black/60 text-white text-[12px] font-extrabold inline-flex items-center gap-1"><i data-lucide="map-pin" class="w-3 h-3"></i>${st.length}곳</span>
+      </span>
+      <span class="block p-2.5">
+        <span class="block font-extrabold text-[15px] leading-snug truncate">${esc(c.name)}</span>
+        <span class="block text-[12px] text-slate-500 font-semibold truncate mt-0.5">${names || '담긴 곳 없음'}</span>
+        ${sum.known ? `<span class="block text-[12px] text-orange-700 font-bold mt-1 tabular-nums">약 ${fmtDist(sum.road)} · 차로 ${sum.drive}분</span>` : ''}
+      </span>
+    </button>`;
+  }).join('')}</div>`;
+  hydratePhotos(el);
+}
+
+function switchSheet(fromSel, toSel) {
+  $(fromSel).classList.add('hidden');
+  const el = $(toSel);
+  el.classList.remove('hidden');
+  const inner = el.querySelector('.sheet');
+  if (inner) { inner.classList.remove('sheet-enter'); void inner.offsetWidth; inner.classList.add('sheet-enter'); }
+  try { history.replaceState({ sheet: toSel }, ''); } catch (e) {}
+}
+
+/* ----- 코스 보기 ----- */
+let courseViewId = null;
+function renderCourseView() {
+  const c = courses.find(x => x.id === courseViewId);
+  if (!c) return;
+  const st = courseStops(c);
+  const sum = courseSummary(st);
+  $('#courseTitle').textContent = c.name;
+  const leg = (a, b) => {
+    const l = legInfo(a, b);
+    return `<li class="relative pl-12 py-1.5">
+      <span class="absolute left-[19px] top-0 bottom-0 border-l-2 border-dashed border-orange-300"></span>
+      <a href="${kakaoLeg(a, b)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg bg-yellow-50 text-yellow-900 border border-yellow-200 text-[13px] font-bold active:bg-yellow-100">
+        <i data-lucide="car" class="w-4 h-4"></i>${l ? `<span class="tabular-nums">약 ${fmtDist(l.road)} · 차로 ${l.drive}분${l.walk <= 20 ? ` · 걸어서 ${l.walk}분` : ''}</span>` : '<span>이 구간 길찾기</span>'}
+        <i data-lucide="chevron-right" class="w-4 h-4"></i>
+      </a>
+    </li>`;
+  };
+  const stop = (p, i) => `<li class="relative pl-12">
+      ${i < st.length - 1 ? '<span class="absolute left-[19px] top-10 bottom-0 border-l-2 border-orange-300"></span>' : ''}
+      <span class="absolute left-0 top-1 w-10 h-10 rounded-full bg-orange-500 text-white font-black text-lg flex items-center justify-center tabular-nums shadow-sm">${i + 1}</span>
+      <div class="rounded-2xl border border-slate-200 bg-white p-3 flex gap-3">
+        ${p.photos.length ? `<span class="w-16 h-16 rounded-xl overflow-hidden bg-slate-200 shrink-0" data-photo-wrap><img data-photo-id="${esc(p.photos[0])}" alt="" class="w-full h-full object-cover" /></span>` : ''}
+        <div class="min-w-0 flex-1">
+          <p class="text-[12px] font-extrabold text-orange-700 flex items-center gap-1"><i data-lucide="${TYPES[p.type].icon}" class="w-3.5 h-3.5"></i>${TYPES[p.type].label} · ${esc(locLabel(p))}</p>
+          <p class="font-extrabold text-[16px] leading-snug break-keep">${esc(p.name)}</p>
+          ${firstMenu(p) ? `<p class="text-[13px] text-slate-600 font-semibold truncate">${esc(firstMenu(p))}</p>` : ''}
+          <div class="flex gap-1.5 mt-2">
+            <a href="${kakaoTo(p)}" target="_blank" rel="noopener" class="h-8 px-2.5 rounded-lg bg-yellow-50 text-yellow-900 text-[12px] font-bold inline-flex items-center gap-1"><i data-lucide="navigation" class="w-3.5 h-3.5"></i>길찾기</a>
+            <button type="button" data-caction="place" data-pid="${esc(p.id)}" class="h-8 px-2.5 rounded-lg bg-slate-100 text-slate-700 text-[12px] font-bold inline-flex items-center gap-1"><i data-lucide="file-text" class="w-3.5 h-3.5"></i>자세히</button>
+          </div>
+        </div>
+      </div>
+    </li>`;
+  const missing = st.filter(p => !hasXY(p)).length;
+  $('#courseBody').innerHTML = `
+    <div class="rounded-2xl bg-orange-50 border border-orange-200 px-4 py-3 mb-4">
+      <p class="font-extrabold text-orange-900 tabular-nums">${st.length}곳${sum.known ? ` · 총 약 ${fmtDist(sum.road)} · 차로 약 ${sum.drive}분` : ''}</p>
+      <p class="text-[12px] text-orange-900/70 font-medium mt-0.5">${sum.known ? '직선거리로 어림한 값이에요. 정확한 시간은 길찾기에서 확인하세요.' : '현위치로 저장한 곳끼리는 거리와 시간이 표시돼요.'}${missing && sum.known ? ` 위치 없는 곳 ${missing}곳은 빼고 계산했어요.` : ''}</p>
+      ${c.memo ? `<p class="mt-2 text-[14px] text-slate-800 font-medium break-keep">${esc(c.memo)}</p>` : ''}
+    </div>
+    ${st.length ? `<ol>${st.map((p, i) => stop(p, i) + (i < st.length - 1 ? leg(p, st[i + 1]) : '')).join('')}</ol>`
+      : `<p class="text-center text-slate-500 font-semibold py-8">담긴 곳이 없어요. 수정을 눌러 담아 주세요.</p>`}`;
+  hydratePhotos($('#courseBody'));
+  refreshIcons();
+}
+function openCourse(id) {
+  courseViewId = id;
+  renderCourseView();
+  openSheet('#courseSheet');
+  $('#courseBody').scrollTop = 0;
+}
+
+async function shareCourse() {
+  const c = courses.find(x => x.id === courseViewId); if (!c) return;
+  const st = courseStops(c);
+  const lines = [`[${c.name}]`];
+  st.forEach((p, i) => {
+    lines.push(`${i + 1}. ${p.name} (${locLabel(p)})${firstMenu(p) ? ' - ' + firstMenu(p) : ''}`);
+    if (p.address) lines.push(`   ${p.address}`);
+    lines.push(`   ${kakaoTo(p)}`);
+  });
+  if (c.memo) lines.push('', c.memo);
+  lines.push('', '오늘 뭐먹지? 에서 보냄');
+  const text = lines.join('\n');
+  try {
+    if (navigator.share) { await navigator.share({ title: c.name, text }); return; }
+  } catch (e) { if (e && e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(text); toast('코스를 복사했어요. 카톡에 붙여넣기 하세요'); }
+  catch (e) { toast('공유하지 못했어요', 'error'); }
+}
+
+/* ----- 코스 만들기/수정 ----- */
+let courseDraft = null;
+function openCourseEditor(id, fromView) {
+  const c = id ? courses.find(x => x.id === id) : null;
+  courseDraft = { id: c ? c.id : null, stops: c ? courseStops(c).map(p => p.id) : [] };
+  $('#courseEditTitle').textContent = c ? '코스 수정' : '새 코스';
+  $('#cName').value = c ? c.name : '';
+  $('#cMemo').value = c ? c.memo : '';
+  $('#cSearch').value = '';
+  renderCourseEditor();
+  if (fromView) switchSheet('#courseSheet', '#courseEditSheet'); else openSheet('#courseEditSheet');
+  $('#courseEditScroll').scrollTop = 0;
+}
+function renderCourseEditor() {
+  const sel = courseDraft.stops.map(placeById).filter(Boolean);
+  $('#cCount').textContent = `(${sel.length}/${MAX_STOPS})`;
+  $('#cStops').innerHTML = sel.length ? sel.map((p, i) => `
+    <li class="flex items-center gap-2 rounded-xl border-2 border-orange-200 bg-orange-50/60 pl-2 pr-1 py-1">
+      <span class="w-8 h-8 rounded-full bg-orange-500 text-white font-black flex items-center justify-center shrink-0 tabular-nums">${i + 1}</span>
+      <span class="flex-1 min-w-0">
+        <span class="block font-bold text-[15px] truncate">${esc(p.name)}</span>
+        <span class="block text-[12px] text-slate-500 font-semibold truncate">${TYPES[p.type].label} · ${esc(locLabel(p))}${i > 0 && legInfo(sel[i - 1], p) ? ` · 앞에서 ${fmtDist(legInfo(sel[i - 1], p).road)}` : ''}</span>
+      </span>
+      <button type="button" data-cmove="-1" data-pid="${esc(p.id)}" ${i === 0 ? 'disabled' : ''} class="w-9 h-9 rounded-lg flex items-center justify-center text-slate-600 disabled:text-slate-300" aria-label="위로"><i data-lucide="chevron-up" class="w-5 h-5"></i></button>
+      <button type="button" data-cmove="1" data-pid="${esc(p.id)}" ${i === sel.length - 1 ? 'disabled' : ''} class="w-9 h-9 rounded-lg flex items-center justify-center text-slate-600 disabled:text-slate-300" aria-label="아래로"><i data-lucide="chevron-down" class="w-5 h-5"></i></button>
+      <button type="button" data-cremove="${esc(p.id)}" class="w-9 h-9 rounded-lg flex items-center justify-center text-red-500" aria-label="빼기"><i data-lucide="x" class="w-5 h-5"></i></button>
+    </li>`).join('')
+    : `<li class="text-[13px] text-slate-500 font-semibold rounded-xl border-2 border-dashed border-slate-200 px-3 py-3">아래에서 들를 곳을 순서대로 눌러 주세요.</li>`;
+
+  const words = $('#cSearch').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const last = sel[sel.length - 1];
+  let pool = items.filter(p => !courseDraft.stops.includes(p.id)).filter(p => {
+    if (!words.length) return true;
+    const hay = `${p.name} ${p.menus} ${p.address} ${locLabel(p)} ${TYPES[p.type].label}`.toLowerCase();
+    return words.every(w => hay.includes(w));
+  });
+  // 마지막으로 담은 곳에서 가까운 순으로
+  const dOf = p => (hasXY(last) && hasXY(p)) ? distM(last.lat, last.lng, p.lat, p.lng) : null;
+  pool = pool.map(p => ({ p, d: dOf(p) })).sort((a, b) => (a.d ?? 1e12) - (b.d ?? 1e12) || b.p.updatedAt - a.p.updatedAt);
+  const full = sel.length >= MAX_STOPS;
+  $('#cPicker').innerHTML = !items.length ? `<p class="text-[13px] text-slate-500 font-semibold">먼저 식당·카페를 등록해 주세요.</p>`
+    : !pool.length ? `<p class="text-[13px] text-slate-500 font-semibold">${words.length ? '검색 결과가 없어요.' : '모든 곳을 담았어요.'}</p>`
+    : pool.map(({ p, d }) => `
+      <button type="button" data-cadd="${esc(p.id)}" ${full ? 'disabled' : ''} class="w-full min-h-[52px] rounded-xl border-2 border-slate-200 bg-white px-3 py-2 text-left flex items-center gap-2.5 active:bg-slate-50 disabled:opacity-50">
+        <span class="w-8 h-8 rounded-full border-2 border-dashed border-slate-300 text-slate-400 flex items-center justify-center shrink-0"><i data-lucide="plus" class="w-4 h-4"></i></span>
+        <span class="flex-1 min-w-0">
+          <span class="block font-bold text-[15px] truncate">${esc(p.name)}</span>
+          <span class="block text-[12px] text-slate-500 font-semibold truncate">${TYPES[p.type].label} · ${esc(locLabel(p))}</span>
+        </span>
+        ${d != null ? `<span class="shrink-0 text-[12px] font-bold text-orange-700 tabular-nums">${fmtDist(d * 1.3)}</span>` : ''}
+      </button>`).join('');
+  refreshIcons();
+}
+$('#cSearch').addEventListener('input', () => renderCourseEditor());
+$('#courseEditSheet').addEventListener('click', e => {
+  const add = e.target.closest('[data-cadd]');
+  const mv = e.target.closest('[data-cmove]');
+  const rm = e.target.closest('[data-cremove]');
+  if (add && !add.disabled) {
+    if (courseDraft.stops.length >= MAX_STOPS) { toast(`코스에는 ${MAX_STOPS}곳까지 담을 수 있어요`); return; }
+    courseDraft.stops.push(add.dataset.cadd);
+    if (!$('#cName').value.trim() && courseDraft.stops.length === 1) {
+      const p = placeById(add.dataset.cadd);
+      if (p) $('#cName').placeholder = `예: ${(p.area || locLabel(p)).split(' ').pop()} 코스`;
+    }
+    renderCourseEditor();
+  } else if (mv && !mv.disabled) {
+    const i = courseDraft.stops.indexOf(mv.dataset.pid), j = i + Number(mv.dataset.cmove);
+    if (i < 0 || j < 0 || j >= courseDraft.stops.length) return;
+    [courseDraft.stops[i], courseDraft.stops[j]] = [courseDraft.stops[j], courseDraft.stops[i]];
+    renderCourseEditor();
+  } else if (rm) {
+    courseDraft.stops = courseDraft.stops.filter(x => x !== rm.dataset.cremove);
+    renderCourseEditor();
+  }
+});
+$('#btnCourseSave').addEventListener('click', () => {
+  const stops = courseDraft.stops.filter(placeById);
+  if (stops.length < 2) { toast('코스에는 2곳 이상 담아 주세요', 'error'); return; }
+  let name = $('#cName').value.trim();
+  if (!name) {
+    const a = placeById(stops[0]);
+    name = `${(a.area || locLabel(a)).split(' ').pop()} 코스`;
+  }
+  const now = Date.now();
+  const prev = courseDraft.id ? courses.find(x => x.id === courseDraft.id) : null;
+  const c = normCourse({ id: courseDraft.id || uid(), name, memo: $('#cMemo').value, stops, createdAt: prev ? prev.createdAt : now, updatedAt: now });
+  if (prev) courses = courses.map(x => x.id === c.id ? c : x); else courses.unshift(c);
+  if (!saveCourses()) return;
+  courseViewId = c.id;
+  renderCourseView();
+  switchSheet('#courseEditSheet', '#courseSheet');
+  render();
+  toast(prev ? '코스를 고쳤어요' : `${c.name} 저장 완료`);
+});
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-caction]'); if (!b) return;
+  const a = b.dataset.caction;
+  if (a === 'new') {
+    if (items.length < 2) { toast('식당·카페를 2곳 이상 등록하면 코스를 만들 수 있어요'); return; }
+    openCourseEditor(null, false);
+  }
+  else if (a === 'open') openCourse(b.dataset.cid);
+  else if (a === 'edit') openCourseEditor(courseViewId, true);
+  else if (a === 'share') shareCourse();
+  else if (a === 'place') { const id = b.dataset.pid; hideAllSheets(); try { history.replaceState(null, ''); } catch (e2) {} openForm(id); }
+  else if (a === 'delete') {
+    const c = courses.find(x => x.id === courseViewId); if (!c) return;
+    askConfirm(`'${c.name}' 코스를 삭제할까요?\n담긴 식당·카페는 그대로 남아요.`, '삭제').then(ok => {
+      if (!ok) return;
+      courses = courses.filter(x => x.id !== c.id); saveCourses();
+      closeSheet(); render(); toast('코스를 삭제했어요');
+    });
+  }
+});
+
+/* =========================================================
    설정 · 백업 · 복원
    ========================================================= */
 function renderSettingsStats() {
@@ -1704,7 +2060,7 @@ async function exportData() {
     const { photos, ...rest } = it;
     full.push({ ...rest, photoData });
   }
-  const payload = { app: 'oneul-mwomeokji', version: 2, exportedAt: new Date().toISOString(), count: items.length, items: full };
+  const payload = { app: 'oneul-mwomeokji', version: 2, exportedAt: new Date().toISOString(), count: items.length, items: full, courses };
   const json = JSON.stringify(payload);
   $('#exportText').value = json;
   $('#exportPanel').classList.remove('hidden');
@@ -1770,9 +2126,9 @@ async function materialize(raw) {
 }
 
 async function applyImport(text, mode) {
-  let arr;
+  let arr, d;
   try {
-    const d = JSON.parse(text);
+    d = JSON.parse(text);
     arr = Array.isArray(d) ? d : d && d.items;
     if (!Array.isArray(arr)) throw new Error('format');
   } catch (err) { toast('올바른 백업 내용이 아닙니다', 'error'); return; }
@@ -1786,7 +2142,8 @@ async function applyImport(text, mode) {
     const out = [];
     for (const r of valid) out.push(await materialize(r));
     items = out;
-    saveItems(); render(); renderSettingsStats();
+    courses = (d && Array.isArray(d.courses) ? d.courses : []).map(normCourse).filter(Boolean);
+    saveItems(); saveCourses(); render(); renderSettingsStats();
     toast(`${out.length}곳으로 복원했습니다`);
   } else {
     toast('불러오는 중…');
@@ -1800,7 +2157,12 @@ async function applyImport(text, mode) {
       map.set(it.id, it);
     }
     items = [...map.values()];
-    saveItems(); render(); renderSettingsStats();
+    if (d && Array.isArray(d.courses)) {
+      const cm = new Map(courses.map(c => [c.id, c]));
+      d.courses.map(normCourse).filter(Boolean).forEach(c => { const cur = cm.get(c.id); if (!cur || c.updatedAt > cur.updatedAt) cm.set(c.id, c); });
+      courses = [...cm.values()];
+    }
+    saveItems(); saveCourses(); render(); renderSettingsStats();
     toast(`추가 ${added}곳 · 갱신 ${updated}곳`);
   }
   requestPersist();
@@ -1811,7 +2173,7 @@ $('#btnWipe').addEventListener('click', async () => {
   if (!await askConfirm(`저장된 ${items.length}곳과 사진을 모두 삭제할까요?\n백업하지 않았다면 복구할 수 없습니다.`, '삭제')) return;
   if (!await askConfirm('정말 삭제하시겠습니까?\n마지막 확인입니다.', '모두 삭제')) return;
   await PhotoDB.clear();
-  items = []; saveItems(); render(); renderSettingsStats();
+  items = []; saveItems(); courses = []; saveCourses(); render(); renderSettingsStats();
   toast('모든 데이터를 삭제했습니다');
 });
 
