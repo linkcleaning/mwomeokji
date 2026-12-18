@@ -1,6 +1,6 @@
 /* 오늘 뭐먹지? - 서비스 워커 (index.html과 같은 폴더에 두세요) */
-const CACHE = 'mwomeokji-v16';
-const APP_SHELL = ['./', './index.html', './bap.m4a'];
+const CACHE = 'mwomeokji-v17';
+const APP_SHELL = ['./', './index.html', './bap.m4a', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(c => c.addAll(APP_SHELL)).then(() => self.skipWaiting()));

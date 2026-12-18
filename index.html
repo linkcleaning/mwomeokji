@@ -5,19 +5,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>오늘 뭐먹지?</title>
 <meta name="theme-color" content="#f97316" />
+<meta name="color-scheme" content="light" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 <meta name="apple-mobile-web-app-title" content="뭐먹지" />
 <meta name="description" content="제주 현장 작업자를 위한 권역별 단골 식당·카페 기록 앱" />
-<link rel="manifest" id="manifestLink" />
-<link rel="apple-touch-icon" id="appleIcon" />
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="apple-touch-icon" href="icon-180.png" />
+<link rel="icon" type="image/png" href="icon-192.png" />
+<script src="/v.js" data-v="v17" defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" />
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
 <script>
-  tailwind.config = {
+  if (window.tailwind) tailwind.config = {
     theme: { extend: { fontFamily: { sans: ['Noto Sans KR', 'system-ui', '-apple-system', 'sans-serif'] } } }
   };
 </script>
@@ -49,8 +52,8 @@
   /* ===== 밥그릇 마스코트 ===== */
   .mascot { position: relative; z-index: 5; flex-shrink: 0; width: 48px; height: 48px; padding: 0; border: 0; background: none;
     filter: drop-shadow(0 3px 4px rgba(15, 23, 42, .18)); -webkit-tap-highlight-color: transparent; cursor: pointer; }
-  .mascot.mascot-float { position: fixed; z-index: 30; top: 50%; width: 72px; height: 72px; margin-top: -36px;
-    right: max(calc(.5rem + env(safe-area-inset-right, 0px)), calc((100vw - 28rem) / 2 + .5rem));
+  .mascot.mascot-float { position: fixed; z-index: 30; top: 50%; width: 60px; height: 60px; margin-top: -30px;
+    right: max(calc(.15rem + env(safe-area-inset-right, 0px)), calc((100vw - 28rem) / 2 + .15rem));
     filter: drop-shadow(0 5px 8px rgba(15, 23, 42, .22)); }
   .mascot svg { width: 100%; height: 100%; overflow: visible; display: block; }
   .mascot .bob { transform-origin: 60px 112px; animation: mBob 3.2s ease-in-out infinite; }
@@ -160,6 +163,7 @@
         <option value="recent">최근순</option>
         <option value="rating">별점순</option>
         <option value="name">이름순</option>
+        <option value="near">가까운순</option>
       </select>
     </div>
   </div>
@@ -250,7 +254,7 @@
 </div>
 
 <!-- ===== 토스트 ===== -->
-<div id="toast" class="toast-pos fixed left-1/2 -translate-x-1/2 z-[80] hidden px-5 py-3 rounded-xl text-white font-semibold shadow-lg text-[15px] max-w-[90vw] text-center"></div>
+<div id="toast" class="toast-pos fixed left-1/2 -translate-x-1/2 w-max break-keep z-[80] hidden px-5 py-3 rounded-xl text-white font-semibold shadow-lg text-[15px] max-w-[90vw] text-center"></div>
 
 <!-- ===== 사진 보기 ===== -->
 <div id="photoViewer" class="hidden fixed inset-0 z-50 bg-black flex flex-col">
@@ -411,6 +415,26 @@
 </div>
 
 <!-- ===== 설정/백업 시트 ===== -->
+<!-- ===== 오늘 뭐먹지? 골라줘 ===== -->
+<div id="pickSheet" class="hidden fixed inset-0 z-40">
+  <div class="absolute inset-0 bg-slate-900/50" data-close-sheet></div>
+  <div class="absolute bottom-0 inset-x-0 flex justify-center">
+    <div class="sheet sheet-enter w-full max-w-md bg-white rounded-t-3xl flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between gap-2 px-5 pt-4 pb-3 border-b border-slate-200">
+        <h2 class="text-xl font-extrabold">오늘은 여기 어때요?</h2>
+        <button type="button" data-close-sheet class="w-11 h-11 -mr-2 rounded-xl flex items-center justify-center text-slate-600 hover:bg-slate-100 shrink-0" aria-label="닫기">
+          <i data-lucide="x" class="w-6 h-6"></i>
+        </button>
+      </div>
+      <div id="pickBody" class="flex-1 overflow-y-auto px-5 py-4"></div>
+      <div class="px-5 pt-3 safe-bottom border-t border-slate-200 bg-white grid grid-cols-2 gap-2">
+        <button type="button" id="btnPickAgain" class="h-12 rounded-xl bg-slate-100 text-slate-800 font-bold flex items-center justify-center gap-1.5"><i data-lucide="dices" class="w-5 h-5"></i>다시 뽑기</button>
+        <a id="btnPickGo" href="#" target="_blank" rel="noopener" class="h-12 rounded-xl bg-orange-500 text-white font-bold flex items-center justify-center gap-1.5"><i data-lucide="navigation" class="w-5 h-5"></i>여기로 갈래요</a>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- ===== 코스 보기 ===== -->
 <div id="courseSheet" class="hidden fixed inset-0 z-40">
   <div class="absolute inset-0 bg-slate-900/50" data-close-sheet></div>
@@ -495,6 +519,14 @@
           </div>
           <p id="statBackup" class="text-sm text-orange-900/80 mt-1 font-medium"></p>
           <p class="text-xs text-orange-900/70 mt-2 leading-relaxed">데이터와 사진은 이 기기 브라우저에만 저장됩니다. 기기 변경·캐시 삭제 전에 꼭 백업해 두세요. 백업 파일에는 사진도 함께 들어갑니다.</p>
+        </div>
+
+        <div class="flex items-center justify-between gap-3 rounded-2xl border border-slate-200 px-4 py-3">
+          <div class="min-w-0">
+            <p class="font-bold text-slate-800">오른쪽 마스코트 보이기</p>
+            <p class="text-xs text-slate-500 font-medium">카드를 가리면 꺼 두세요. 제목 옆 마스코트는 그대로 있어요.</p>
+          </div>
+          <button type="button" id="btnFloatMascot" role="switch" aria-checked="true" aria-label="오른쪽 마스코트 보이기" class="relative w-14 h-8 rounded-full bg-orange-500 shrink-0"><span class="absolute top-1 left-7 w-6 h-6 rounded-full bg-white shadow"></span></button>
         </div>
 
         <div id="installBlock" class="space-y-2">
@@ -848,8 +880,9 @@ if (FIRST_RUN && !items.length) {
 }
 
 const PAGE_SIZE = 5;
-const state = { type: 'all', city: 'all', area: '', panel: false, q: '', sort: 'recent', page: 1 };
+const state = { type: 'all', city: 'all', area: '', panel: false, q: '', sort: 'recent', page: 1, here: null };
 let lastFilterKey = '';
+const distCache = new Map();
 let editingId = null;
 let form = blankForm();
 let formSaved = false;
@@ -940,7 +973,13 @@ function getFiltered() {
     }
     return true;
   });
-  if (state.sort === 'rating') list.sort((a, b) => b.rating - a.rating || b.updatedAt - a.updatedAt);
+  if (state.sort === 'near' && state.here) {
+    const d = it => (it.lat != null && it.lng != null) ? distM(state.here.lat, state.here.lng, it.lat, it.lng) : Infinity;
+    distCache.clear();
+    list.forEach(it => distCache.set(it.id, d(it)));
+    list.sort((a, b) => distCache.get(a.id) - distCache.get(b.id) || b.updatedAt - a.updatedAt);
+  }
+  else if (state.sort === 'rating') list.sort((a, b) => b.rating - a.rating || b.updatedAt - a.updatedAt);
   else if (state.sort === 'name') list.sort((a, b) => a.name.localeCompare(b.name, 'ko'));
   else list.sort((a, b) => b.updatedAt - a.updatedAt);
   return list;
@@ -991,6 +1030,7 @@ function cardHtml(it) {
             <span class="inline-flex items-center gap-1 text-[12px] font-extrabold rounded-md px-2 py-0.5 ${T.badge}"><i data-lucide="${T.icon}" class="w-3.5 h-3.5"></i>${T.label}</span>
             <span class="inline-flex items-center gap-1 text-[12px] font-extrabold text-orange-700 bg-orange-100 rounded-md px-2 py-0.5"><i data-lucide="map-pin" class="w-3.5 h-3.5"></i>${esc(locLabel(it))}</span>
             ${it.sample ? `<span class="inline-flex text-[12px] font-extrabold text-sky-700 bg-sky-100 rounded-md px-2 py-0.5">예시</span>` : ''}
+            ${state.sort === 'near' && state.here && isFinite(distCache.get(it.id)) ? `<span class="inline-flex items-center gap-1 text-[12px] font-extrabold text-sky-800 bg-sky-100 rounded-md px-2 py-0.5 tabular-nums"><i data-lucide="locate-fixed" class="w-3.5 h-3.5"></i>${fmtDist(distCache.get(it.id))}</span>` : ''}
           </div>
           <h3 class="text-[19px] font-extrabold leading-snug break-keep flex items-center gap-1">${esc(it.name)}<i data-lucide="chevron-right" class="w-5 h-5 text-slate-400"></i></h3>
           ${it.address ? `<p class="text-sm text-slate-600 font-medium mt-0.5 flex items-start gap-1"><i data-lucide="navigation" class="w-3.5 h-3.5 mt-[3px] text-slate-400"></i><span>${esc(it.address)}</span></p>` : ''}
@@ -1010,7 +1050,7 @@ function cardHtml(it) {
     </div>
 
     <div class="grid grid-cols-5 gap-1.5 px-3 pb-3">
-      <a href="https://map.naver.com/v5/search/${q}" target="_blank" rel="noopener" class="${actionBtn} bg-green-50 text-green-700 active:bg-green-100">
+      <a href="https://map.naver.com/p/search/${q}" target="_blank" rel="noopener" class="${actionBtn} bg-green-50 text-green-700 active:bg-green-100">
         <i data-lucide="map" class="w-5 h-5"></i>네이버
       </a>
       <a href="${it.lat != null ? `https://map.kakao.com/link/to/${encodeURIComponent(it.name)},${it.lat},${it.lng}` : `https://map.kakao.com/link/search/${q}`}" target="_blank" rel="noopener" class="${actionBtn} bg-yellow-50 text-yellow-800 active:bg-yellow-100">
@@ -1036,8 +1076,13 @@ function renderList() {
   const filtering = state.city !== 'all' || state.q.trim();
   const typeLabel = state.type === 'all' ? '' : ` ${TYPES[state.type].label}`;
 
+  const smallBtn = 'h-9 px-2.5 rounded-lg text-[13px] font-bold flex items-center gap-1 shrink-0';
   $('#resultInfo').innerHTML = (items.length
-    ? `<span>${state.city === 'all' ? '전체 지역' : esc(state.area || CITIES[state.city].label)}${typeLabel} · ${list.length}곳${filtering && list.length !== pool ? ` (전체 ${pool}곳)` : ''}</span>`
+    ? `<div class="flex items-center gap-2 flex-wrap">
+        ${list.length >= 2 ? `<button type="button" data-action="pick" class="${smallBtn} bg-orange-500 text-white"><i data-lucide="dices" class="w-4 h-4"></i>골라줘</button>` : ''}
+        ${state.sort === 'near' ? `<button type="button" data-action="relocate" class="${smallBtn} bg-sky-50 text-sky-700 border border-sky-200"><i data-lucide="locate-fixed" class="w-4 h-4"></i>다시 찾기</button>` : ''}
+        <span class="min-w-0">${state.city === 'all' ? '전체 지역' : esc(state.area || CITIES[state.city].label)}${typeLabel} · ${list.length}곳${filtering && list.length !== pool ? ` (전체 ${pool}곳)` : ''}${state.sort === 'near' && state.here ? `<span class="block text-[12px] text-sky-700">현위치 기준 직선거리</span>` : ''}</span>
+      </div>`
     : '');
 
   if (!items.length) {
@@ -1122,7 +1167,7 @@ function render() {
 /* =========================================================
    시트(모달) + 뒤로가기
    ========================================================= */
-const sheets = ['#formSheet', '#settingsSheet', '#installSheet', '#photoViewer', '#courseSheet', '#courseEditSheet'];
+const sheets = ['#formSheet', '#settingsSheet', '#installSheet', '#photoViewer', '#courseSheet', '#courseEditSheet', '#pickSheet'];
 function openSheet(sel) {
   const el = $(sel);
   el.classList.remove('hidden');
@@ -1639,7 +1684,29 @@ $('#areaPanel').addEventListener('click', e => {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 });
 
-$('#sortSelect').addEventListener('change', e => { state.sort = e.target.value; renderList(); refreshIcons(); });
+let prevSort = 'recent';
+$('#sortSelect').addEventListener('change', e => {
+  const v = e.target.value;
+  if (v === 'near') { locateForList(); return; }
+  state.sort = prevSort = v; renderList(); refreshIcons();
+});
+
+/* 가까운순: 지금 있는 곳에서 저장한 곳까지 직선거리 */
+function locateForList() {
+  if (!('geolocation' in navigator)) { toast('이 기기에서는 위치를 쓸 수 없어요', 'error'); $('#sortSelect').value = prevSort; return; }
+  toast('현위치 찾는 중…');
+  navigator.geolocation.getCurrentPosition(pos => {
+    state.here = { lat: pos.coords.latitude, lng: pos.coords.longitude, at: Date.now() };
+    state.sort = prevSort = 'near'; $('#sortSelect').value = 'near';
+    const known = items.filter(x => x.lat != null).length;
+    renderList(); refreshIcons();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    toast(known ? '가까운 곳부터 보여 드려요' : '위치가 저장된 곳이 아직 없어요. 등록할 때 현위치를 눌러 두세요');
+  }, err => {
+    $('#sortSelect').value = state.sort;
+    toast(err && err.code === 1 ? '위치 권한이 꺼져 있어요. 설정에서 위치 허용을 켜 주세요' : '위치를 찾지 못했어요. 잠시 뒤 다시 해 주세요', 'error');
+  }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
+}
 
 let searchTimer;
 $('#searchInput').addEventListener('input', e => {
@@ -1656,7 +1723,9 @@ $('#btnClearSearch').addEventListener('click', () => {
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-action]'); if (!b) return;
   const { action, id } = b.dataset;
-  if (action === 'edit') openForm(id);
+  if (action === 'relocate') locateForList();
+  else if (action === 'pick') pickToday();
+  else if (action === 'edit') openForm(id);
   else if (action === 'add') openForm();
   else if (action === 'photos') openViewer(id);
   else if (action === 'delete') {
@@ -2035,6 +2104,67 @@ document.addEventListener('click', e => {
 });
 
 /* =========================================================
+   골라줘 — 지금 보고 있는 목록(지역·종류·검색 그대로)에서 한 곳 뽑기
+   ========================================================= */
+let lastPickId = null, pickedId = null;
+function choosePlace() {
+  let list = getFiltered();
+  if (list.length > 1) list = list.filter(x => x.id !== lastPickId);
+  // 별점이 높을수록 조금 더 잘 뽑힘
+  const w = list.map(x => 1 + (x.rating || 0));
+  let r = Math.random() * w.reduce((a, b) => a + b, 0);
+  for (let i = 0; i < list.length; i++) { r -= w[i]; if (r <= 0) return list[i]; }
+  return list[list.length - 1];
+}
+function renderPick(it) {
+  const T = TYPES[it.type];
+  const menus = it.menus.split('\n').map(m => m.trim()).filter(Boolean).slice(0, 3);
+  const tags = [it.tags.solo, it.tags.parking, it.tags.breakfast, ...it.tags.worker, ...it.tags.cafe].filter(Boolean).map(tagChip).join('');
+  $('#pickBody').innerHTML = `
+    ${it.photos.length ? `<div class="rounded-2xl overflow-hidden bg-slate-200 aspect-[2/1] mb-3" data-photo-wrap><img data-photo-id="${esc(it.photos[0])}" alt="" class="w-full h-full object-cover" /></div>` : ''}
+    <p class="text-[13px] font-extrabold text-orange-700 flex items-center gap-1"><i data-lucide="${T.icon}" class="w-4 h-4"></i>${T.label} · ${esc(locLabel(it))}${state.sort === 'near' && state.here && isFinite(distCache.get(it.id)) ? ` · ${fmtDist(distCache.get(it.id))}` : ''}</p>
+    <p class="text-[26px] font-black leading-tight break-keep mt-1">${esc(it.name)}</p>
+    ${it.rating ? `<div class="flex mt-1">${starsHtml(it.rating)}</div>` : ''}
+    ${menus.length ? `<ul class="mt-3 space-y-1">${menus.map(m => `<li class="flex items-center gap-2 text-[16px] font-semibold"><span class="w-1.5 h-1.5 rounded-full bg-orange-500 shrink-0"></span><span class="break-keep">${esc(m)}</span></li>`).join('')}</ul>` : ''}
+    ${tags ? `<div class="flex flex-wrap gap-1.5 mt-3">${tags}</div>` : ''}
+    ${it.memo ? `<p class="mt-3 text-[14px] text-slate-700 bg-amber-50 border-l-4 border-amber-400 rounded-r-lg px-3 py-2 font-medium break-keep">${esc(it.memo)}</p>` : ''}
+    <button type="button" data-action="pick-detail" class="mt-4 h-10 px-3 rounded-lg bg-slate-100 text-slate-700 text-sm font-bold inline-flex items-center gap-1"><i data-lucide="file-text" class="w-4 h-4"></i>자세히 보기·수정</button>`;
+  $('#btnPickGo').href = it.lat != null
+    ? `https://map.kakao.com/link/to/${encodeURIComponent(it.name)},${it.lat},${it.lng}`
+    : `https://map.kakao.com/link/search/${encodeURIComponent(`${it.name} ${it.city === 'other' ? (it.area || '') : '제주'}`.trim())}`;
+  hydratePhotos($('#pickBody'));
+  refreshIcons();
+}
+function pickToday() {
+  const list = getFiltered();
+  if (list.length < 2) { toast('2곳 이상 있어야 골라 드릴 수 있어요'); return; }
+  try { $('#mascot').click(); } catch (e) {}
+  const it = choosePlace(); if (!it) return;
+  lastPickId = pickedId = it.id;
+  renderPick(it);
+  if ($('#pickSheet').classList.contains('hidden')) openSheet('#pickSheet');
+  else { const inner = $('#pickSheet .sheet'); inner.classList.remove('sheet-enter'); void inner.offsetWidth; inner.classList.add('sheet-enter'); }
+}
+$('#btnPickAgain').addEventListener('click', pickToday);
+document.addEventListener('click', e => {
+  if (!e.target.closest('[data-action="pick-detail"]')) return;
+  const id = pickedId; hideAllSheets(); try { history.replaceState(null, ''); } catch (e2) {} openForm(id);
+});
+
+/* 오른쪽 마스코트 보이기/숨기기 */
+function applyFloatMascot() {
+  const on = meta.floatMascot !== false;
+  $('#mascotFloat').classList.toggle('hidden', !on);
+  const sw = $('#btnFloatMascot');
+  if (sw) {
+    sw.setAttribute('aria-checked', String(on));
+    sw.className = `relative w-14 h-8 rounded-full transition shrink-0 ${on ? 'bg-orange-500' : 'bg-slate-300'}`;
+    sw.firstElementChild.className = `absolute top-1 w-6 h-6 rounded-full bg-white shadow transition-all ${on ? 'left-7' : 'left-1'}`;
+  }
+}
+$('#btnFloatMascot').addEventListener('click', () => { meta.floatMascot = meta.floatMascot === false; saveMeta(); applyFloatMascot(); });
+
+/* =========================================================
    설정 · 백업 · 복원
    ========================================================= */
 function renderSettingsStats() {
@@ -2062,7 +2192,14 @@ async function exportData() {
   }
   const payload = { app: 'oneul-mwomeokji', version: 2, exportedAt: new Date().toISOString(), count: items.length, items: full, courses };
   const json = JSON.stringify(payload);
-  $('#exportText').value = json;
+  // 사진이 많아 내용이 아주 길면 복사 칸에 넣지 않음 (아이폰이 멈출 수 있음)
+  const big = json.length > 1500000;
+  $('#exportText').value = big ? '' : json;
+  $('#exportText').classList.toggle('hidden', big);
+  $('#btnCopyExport').classList.toggle('hidden', big);
+  $('#exportPanel').querySelector('p').textContent = big
+    ? '사진이 많아 복사용 내용은 만들지 않았어요. 공유 창에서 "파일에 저장"이나 카카오톡 나에게 보내기로 백업 파일을 보관하세요.'
+    : '파일이 저장되지 않았다면 아래 내용을 복사해 메모장 등에 붙여넣어 보관하세요. 사진이 많으면 내용이 길어집니다.';
   $('#exportPanel').classList.remove('hidden');
 
   const fname = `mwomeokji-backup-${ymd()}.json`;
@@ -2196,7 +2333,7 @@ let toastTimer;
 function toast(msg, type = 'ok') {
   const el = $('#toast');
   el.textContent = msg;
-  el.className = `toast-pos fixed left-1/2 -translate-x-1/2 z-[80] px-5 py-3 rounded-xl text-white font-semibold shadow-lg text-[15px] max-w-[90vw] text-center ${type === 'error' ? 'bg-red-600' : 'bg-slate-900'}`;
+  el.className = `toast-pos fixed left-1/2 -translate-x-1/2 w-max break-keep z-[80] px-5 py-3 rounded-xl text-white font-semibold shadow-lg text-[15px] max-w-[90vw] text-center ${type === 'error' ? 'bg-red-600' : 'bg-slate-900'}`;
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
 }
@@ -2204,48 +2341,6 @@ function toast(msg, type = 'ok') {
 /* =========================================================
    PWA: 아이콘 · 매니페스트 · 서비스 워커
    ========================================================= */
-function drawIcon(size) {
-  const c = document.createElement('canvas');
-  c.width = c.height = size;
-  const x = c.getContext('2d');
-  const s = size / 512;
-  const g = x.createLinearGradient(0, 0, size, size);
-  g.addColorStop(0, '#fbbf24'); g.addColorStop(1, '#f97316');
-  x.fillStyle = g; x.fillRect(0, 0, size, size);
-  x.fillStyle = '#fff7ed';
-  x.beginPath(); x.arc(256 * s, 262 * s, 112 * s, Math.PI, 0); x.fill();
-  x.save(); x.translate(300 * s, 150 * s); x.rotate(-0.6);
-  x.fillStyle = '#16a34a'; x.beginPath(); x.ellipse(0, 0, 44 * s, 20 * s, 0, 0, Math.PI * 2); x.fill();
-  x.restore();
-  x.fillStyle = '#ffffff';
-  x.beginPath(); x.moveTo(106 * s, 258 * s); x.lineTo(406 * s, 258 * s);
-  x.arc(256 * s, 258 * s, 150 * s, 0, Math.PI, false); x.closePath(); x.fill();
-  x.fillRect(196 * s, 392 * s, 120 * s, 22 * s);
-  x.fillStyle = '#fdba74'; x.fillRect(150 * s, 300 * s, 212 * s, 14 * s);
-  return c.toDataURL('image/png');
-}
-
-function setupManifest() {
-  try {
-    const base = location.href.split('#')[0].split('?')[0];
-    const scope = base.substring(0, base.lastIndexOf('/') + 1);
-    const i192 = drawIcon(192), i512 = drawIcon(512);
-    $('#appleIcon').href = drawIcon(180);
-    const manifest = {
-      name: '오늘 뭐먹지?', short_name: '뭐먹지',
-      description: '제주 현장 작업자를 위한 권역별 단골 식당·카페 기록',
-      start_url: base, scope, display: 'standalone', orientation: 'portrait',
-      background_color: '#f1f5f9', theme_color: '#f97316', lang: 'ko',
-      icons: [
-        { src: i192, sizes: '192x192', type: 'image/png', purpose: 'any' },
-        { src: i512, sizes: '512x512', type: 'image/png', purpose: 'any' },
-        { src: i512, sizes: '512x512', type: 'image/png', purpose: 'maskable' }
-      ]
-    };
-    $('#manifestLink').href = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' }));
-  } catch (e) {}
-}
-
 function setupServiceWorker() {
   const status = $('#swStatus');
   const secure = location.protocol === 'https:' || ['localhost', '127.0.0.1'].includes(location.hostname);
@@ -2263,8 +2358,8 @@ function setupServiceWorker() {
    ========================================================= */
 window.addEventListener('storage', e => { if (e.key === STORAGE_KEY) { items = loadItems(); render(); } });
 
-setupManifest();
 updateInstallButton();
+applyFloatMascot();
 render();
 setupServiceWorker();
 </script>
