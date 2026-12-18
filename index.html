@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>오늘 뭐먹지?</title>
-<meta name="theme-color" content="#f97316" />
+<meta name="theme-color" content="#0B5A5F" />
 <meta name="color-scheme" content="light" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -14,14 +14,18 @@
 <link rel="manifest" href="manifest.webmanifest" />
 <link rel="apple-touch-icon" href="icon-180.png" />
 <link rel="icon" type="image/png" href="icon-192.png" />
-<script src="/v.js" data-v="v17" defer></script>
+<script src="/v.js" data-v="v18" defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" />
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
 <script>
   if (window.tailwind) tailwind.config = {
-    theme: { extend: { fontFamily: { sans: ['Noto Sans KR', 'system-ui', '-apple-system', 'sans-serif'] } } }
+    theme: { extend: {
+      fontFamily: { sans: ['Noto Sans KR', 'system-ui', '-apple-system', 'sans-serif'] },
+      // 링크클린 브랜드색: 진한 청록(바탕·선택) + 따뜻한 주황(누르고 싶은 버튼) + 로고 초록
+      colors: { brand: { DEFAULT: '#0B5A5F', dark: '#08464A', light: '#E7F1F1', line: '#B6D2D3', orange: '#EE7B2C', 'orange-dark': '#D96A1E', green: '#3E9B4F' } }
+    } }
   };
 </script>
 <style>
@@ -46,7 +50,7 @@
   @media (prefers-reduced-motion: reduce) { .sheet-enter { animation: none; } }
   input, select, textarea { font-size: 16px !important; }
   svg.lucide { flex-shrink: 0; }
-  button:focus-visible, a:focus-visible, label:focus-visible { outline: 3px solid #f97316; outline-offset: 2px; }
+  button:focus-visible, a:focus-visible, label:focus-visible { outline: 3px solid #0B5A5F; outline-offset: 2px; }
   .viewer-top { padding-top: calc(.75rem + env(safe-area-inset-top, 0px)); }
   .viewer-bottom { padding-bottom: calc(1rem + env(safe-area-inset-bottom, 0px)); }
   /* ===== 밥그릇 마스코트 ===== */
@@ -149,7 +153,7 @@
       <div class="relative">
         <i data-lucide="search" class="w-5 h-5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
         <input id="searchInput" type="search" placeholder="상호, 메뉴, 위치, 메모 검색" autocomplete="off"
-          class="w-full h-11 pl-10 pr-9 rounded-xl bg-slate-100 border-2 border-transparent focus:border-orange-500 focus:bg-white outline-none font-medium placeholder:text-slate-400" />
+          class="w-full h-11 pl-10 pr-9 rounded-xl bg-slate-100 border-2 border-transparent focus:border-brand focus:bg-white outline-none font-medium placeholder:text-slate-400" />
         <button id="btnClearSearch" class="hidden absolute right-0.5 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center text-slate-400" aria-label="검색어 지우기">
           <i data-lucide="x-circle" class="w-5 h-5"></i>
         </button>
@@ -159,11 +163,13 @@
     <!-- 종류 + 정렬 -->
     <div class="flex items-center gap-2 mt-2">
       <div id="typeTabs" class="flex-1 grid grid-cols-3 rounded-xl bg-slate-100 p-1 gap-1" role="tablist" aria-label="종류"></div>
-      <select id="sortSelect" class="h-11 shrink-0 rounded-xl bg-white border border-slate-300 px-2 text-sm font-semibold text-slate-700 outline-none focus:border-orange-500" aria-label="정렬">
+      <select id="sortSelect" class="h-11 shrink-0 rounded-xl bg-white border border-slate-300 px-2 text-sm font-semibold text-slate-700 outline-none focus:border-brand" aria-label="정렬">
         <option value="recent">최근순</option>
         <option value="rating">별점순</option>
         <option value="name">이름순</option>
         <option value="near">가까운순</option>
+        <option value="visits">자주 간 순</option>
+        <option value="stale">오래 안 간 순</option>
       </select>
     </div>
   </div>
@@ -171,7 +177,7 @@
   <!-- 지역 칩 -->
   <div class="max-w-md mx-auto px-4 pb-3">
     <div id="cityChips" class="grid grid-cols-4 gap-1.5"></div>
-    <div id="areaPanel" class="hidden mt-2 rounded-2xl border-2 border-orange-200 bg-orange-50/60 p-3 max-h-[46vh] overflow-y-auto"></div>
+    <div id="areaPanel" class="hidden mt-2 rounded-2xl border-2 border-brand-line bg-brand-light/60 p-3 max-h-[46vh] overflow-y-auto"></div>
   </div>
 </header>
 
@@ -185,7 +191,7 @@
 </main>
 
 <!-- ===== 등록 버튼 ===== -->
-<button id="btnAdd" class="fab fixed z-30 h-16 pl-5 pr-6 rounded-full bg-orange-500 hover:bg-orange-600 active:scale-95 transition text-white font-bold text-lg shadow-lg shadow-orange-500/40 flex items-center gap-2" aria-label="식당 또는 카페 등록">
+<button id="btnAdd" class="fab fixed z-30 h-16 pl-5 pr-6 rounded-full bg-brand-orange hover:bg-brand-orange-dark active:scale-95 transition text-white font-bold text-lg shadow-lg shadow-brand-orange/40 flex items-center gap-2" aria-label="식당 또는 카페 등록">
   <i data-lucide="plus" class="w-7 h-7"></i>
   <span>등록</span>
 </button>
@@ -306,9 +312,9 @@
         </div>
 
         <div>
-          <label for="fName" class="block text-sm font-bold text-slate-700 mb-1.5"><span id="nameLabel">식당 이름</span> <span class="text-orange-600">*</span></label>
+          <label for="fName" class="block text-sm font-bold text-slate-700 mb-1.5"><span id="nameLabel">식당 이름</span> <span class="text-brand">*</span></label>
           <input id="fName" type="text" maxlength="60" placeholder="예: 서귀포 OO식당" autocomplete="off"
-            class="w-full h-12 px-3 rounded-xl border-2 border-slate-300 focus:border-orange-500 outline-none font-semibold" />
+            class="w-full h-12 px-3 rounded-xl border-2 border-slate-300 focus:border-brand outline-none font-semibold" />
           <p id="fNameErr" class="hidden text-sm text-red-600 font-semibold mt-1">이름을 입력해 주세요.</p>
         </div>
 
@@ -321,10 +327,10 @@
 
         <div>
           <label for="fRegion" class="block text-sm font-bold text-slate-700 mb-1.5">지역</label>
-          <select id="fRegion" class="w-full h-12 px-3 rounded-xl border-2 border-slate-300 focus:border-orange-500 outline-none font-semibold bg-white"></select>
+          <select id="fRegion" class="w-full h-12 px-3 rounded-xl border-2 border-slate-300 focus:border-brand outline-none font-semibold bg-white"></select>
           <div id="otherAreaWrap" class="hidden mt-2">
             <input id="fOtherArea" type="text" maxlength="30" list="otherAreaList" placeholder="예: 부산 수영구, 경기 수원시" autocomplete="off"
-              class="w-full h-12 px-3 rounded-xl border-2 border-slate-300 focus:border-orange-500 outline-none font-semibold" />
+              class="w-full h-12 px-3 rounded-xl border-2 border-slate-300 focus:border-brand outline-none font-semibold" />
             <datalist id="otherAreaList"></datalist>
             <p class="text-xs text-slate-500 font-medium mt-1">시·도와 시·군·구를 띄어 쓰면 목록에서 시·도별로 묶여요.</p>
           </div>
@@ -333,19 +339,19 @@
         <div>
           <label for="fAddress" class="block text-sm font-bold text-slate-700 mb-1.5">세부 위치/주소</label>
           <input id="fAddress" type="text" maxlength="120" placeholder="예: 서호남로 부근, 성산포항 입구" autocomplete="off"
-            class="w-full h-12 px-3 rounded-xl border-2 border-slate-300 focus:border-orange-500 outline-none" />
+            class="w-full h-12 px-3 rounded-xl border-2 border-slate-300 focus:border-brand outline-none" />
         </div>
 
         <div>
           <label for="fMenus" class="block text-sm font-bold text-slate-700 mb-1.5">추천 메뉴 및 가격 <span class="font-medium text-slate-500">(한 줄에 하나)</span></label>
           <textarea id="fMenus" rows="3" maxlength="500" placeholder=""
-            class="w-full px-3 py-2.5 rounded-xl border-2 border-slate-300 focus:border-orange-500 outline-none resize-none leading-relaxed"></textarea>
+            class="w-full px-3 py-2.5 rounded-xl border-2 border-slate-300 focus:border-brand outline-none resize-none leading-relaxed"></textarea>
         </div>
 
         <div>
           <label for="fPhone" class="block text-sm font-bold text-slate-700 mb-1.5">전화번호</label>
           <input id="fPhone" type="tel" inputmode="tel" maxlength="30" placeholder="064-000-0000" autocomplete="off"
-            class="w-full h-12 px-3 rounded-xl border-2 border-slate-300 focus:border-orange-500 outline-none" />
+            class="w-full h-12 px-3 rounded-xl border-2 border-slate-300 focus:border-brand outline-none" />
         </div>
 
         <div>
@@ -359,14 +365,25 @@
         </div>
 
         <div>
+          <p class="text-sm font-bold text-slate-700 mb-1.5">방문 기록</p>
+          <div class="flex items-center gap-2">
+            <button type="button" data-visit="-1" class="w-11 h-11 rounded-xl border-2 border-slate-300 text-slate-700 flex items-center justify-center active:bg-slate-100" aria-label="방문 횟수 빼기"><i data-lucide="minus" class="w-5 h-5"></i></button>
+            <span id="visitCount" class="min-w-[4.5rem] text-center text-lg font-extrabold tabular-nums"></span>
+            <button type="button" data-visit="1" class="w-11 h-11 rounded-xl border-2 border-brand text-brand flex items-center justify-center active:bg-brand-light" aria-label="방문 횟수 더하기"><i data-lucide="plus" class="w-5 h-5"></i></button>
+            <span id="visitLast" class="text-sm font-semibold text-slate-500"></span>
+          </div>
+          <p class="text-xs text-slate-500 font-medium mt-1">아직 안 가 본 '가고 싶은 곳'이면 0번으로 두세요.</p>
+        </div>
+
+        <div>
           <label for="fMemo" class="block text-sm font-bold text-slate-700 mb-1.5">한줄 평/메모</label>
           <textarea id="fMemo" rows="2" maxlength="300" placeholder=""
-            class="w-full px-3 py-2.5 rounded-xl border-2 border-slate-300 focus:border-orange-500 outline-none resize-none leading-relaxed"></textarea>
+            class="w-full px-3 py-2.5 rounded-xl border-2 border-slate-300 focus:border-brand outline-none resize-none leading-relaxed"></textarea>
         </div>
       </div>
 
       <div class="px-5 pt-3 safe-bottom border-t border-slate-200 bg-white">
-        <button type="submit" class="w-full h-14 rounded-2xl bg-orange-500 hover:bg-orange-600 active:scale-[.98] transition text-white text-lg font-extrabold flex items-center justify-center gap-2">
+        <button type="submit" class="w-full h-14 rounded-2xl bg-brand hover:bg-brand-dark active:scale-[.98] transition text-white text-lg font-extrabold flex items-center justify-center gap-2">
           <i data-lucide="check" class="w-6 h-6"></i>
           <span id="submitLabel">저장하기</span>
         </button>
@@ -390,7 +407,7 @@
         <div id="installFrameNote" class="hidden rounded-2xl bg-amber-50 border-2 border-amber-300 p-4 text-sm font-semibold text-amber-900 leading-relaxed">
           지금은 미리보기 화면이라 홈 화면에 추가할 수 없어요. GitHub Pages에 올린 주소를 휴대폰 브라우저로 열면 추가할 수 있어요.
         </div>
-        <button id="btnInstallNow" class="hidden w-full h-14 rounded-xl bg-orange-500 text-white font-extrabold text-lg flex items-center justify-center gap-2">
+        <button id="btnInstallNow" class="hidden w-full h-14 rounded-xl bg-brand text-white font-extrabold text-lg flex items-center justify-center gap-2">
           <i data-lucide="download" class="w-6 h-6"></i> 지금 설치하기
         </button>
         <div class="rounded-2xl border border-slate-200 p-4">
@@ -429,7 +446,7 @@
       <div id="pickBody" class="flex-1 overflow-y-auto px-5 py-4"></div>
       <div class="px-5 pt-3 safe-bottom border-t border-slate-200 bg-white grid grid-cols-2 gap-2">
         <button type="button" id="btnPickAgain" class="h-12 rounded-xl bg-slate-100 text-slate-800 font-bold flex items-center justify-center gap-1.5"><i data-lucide="dices" class="w-5 h-5"></i>다시 뽑기</button>
-        <a id="btnPickGo" href="#" target="_blank" rel="noopener" class="h-12 rounded-xl bg-orange-500 text-white font-bold flex items-center justify-center gap-1.5"><i data-lucide="navigation" class="w-5 h-5"></i>여기로 갈래요</a>
+        <a id="btnPickGo" href="#" target="_blank" rel="noopener" class="h-12 rounded-xl bg-brand-orange text-white font-bold flex items-center justify-center gap-1.5"><i data-lucide="navigation" class="w-5 h-5"></i>여기로 갈래요</a>
       </div>
     </div>
   </div>
@@ -449,7 +466,7 @@
       <div id="courseBody" class="flex-1 overflow-y-auto px-5 py-4"></div>
       <div class="px-5 pt-3 safe-bottom border-t border-slate-200 bg-white grid grid-cols-3 gap-2">
         <button type="button" data-caction="edit" class="h-12 rounded-xl bg-slate-100 text-slate-800 font-bold flex items-center justify-center gap-1.5"><i data-lucide="pencil" class="w-4 h-4"></i>수정</button>
-        <button type="button" data-caction="share" class="h-12 rounded-xl bg-orange-500 text-white font-bold flex items-center justify-center gap-1.5"><i data-lucide="share-2" class="w-4 h-4"></i>공유</button>
+        <button type="button" data-caction="share" class="h-12 rounded-xl bg-brand text-white font-bold flex items-center justify-center gap-1.5"><i data-lucide="share-2" class="w-4 h-4"></i>공유</button>
         <button type="button" data-caction="delete" class="h-12 rounded-xl bg-red-50 text-red-600 font-bold flex items-center justify-center gap-1.5"><i data-lucide="trash-2" class="w-4 h-4"></i>삭제</button>
       </div>
     </div>
@@ -469,9 +486,9 @@
       </div>
       <div id="courseEditScroll" class="flex-1 overflow-y-auto px-5 py-4 space-y-5">
         <div>
-          <label for="cName" class="block text-sm font-bold text-slate-700 mb-1.5">코스 이름 <span class="text-orange-600">*</span></label>
+          <label for="cName" class="block text-sm font-bold text-slate-700 mb-1.5">코스 이름 <span class="text-brand">*</span></label>
           <input id="cName" type="text" maxlength="40" placeholder="예: 애월 점심 → 바다 카페" autocomplete="off"
-            class="w-full h-12 px-3 rounded-xl border-2 border-slate-300 focus:border-orange-500 outline-none font-semibold" />
+            class="w-full h-12 px-3 rounded-xl border-2 border-slate-300 focus:border-brand outline-none font-semibold" />
         </div>
         <div>
           <p class="text-sm font-bold text-slate-700 mb-1.5">코스 순서 <span id="cCount" class="font-medium text-slate-500"></span></p>
@@ -482,18 +499,18 @@
           <div class="relative mb-2">
             <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
             <input id="cSearch" type="search" placeholder="상호·동네 검색" autocomplete="off"
-              class="w-full h-11 pl-9 pr-3 rounded-xl bg-slate-100 border-2 border-transparent focus:border-orange-500 focus:bg-white outline-none" />
+              class="w-full h-11 pl-9 pr-3 rounded-xl bg-slate-100 border-2 border-transparent focus:border-brand focus:bg-white outline-none" />
           </div>
           <div id="cPicker" class="space-y-1.5"></div>
         </div>
         <div>
           <label for="cMemo" class="block text-sm font-bold text-slate-700 mb-1.5">메모</label>
           <textarea id="cMemo" rows="2" maxlength="200" placeholder="예: 현장 끝나고 점심, 오후 미팅 전 커피"
-            class="w-full px-3 py-2.5 rounded-xl border-2 border-slate-300 focus:border-orange-500 outline-none resize-none leading-relaxed"></textarea>
+            class="w-full px-3 py-2.5 rounded-xl border-2 border-slate-300 focus:border-brand outline-none resize-none leading-relaxed"></textarea>
         </div>
       </div>
       <div class="px-5 pt-3 safe-bottom border-t border-slate-200 bg-white">
-        <button type="button" id="btnCourseSave" class="w-full h-14 rounded-2xl bg-orange-500 active:scale-[.98] transition text-white text-lg font-extrabold flex items-center justify-center gap-2">
+        <button type="button" id="btnCourseSave" class="w-full h-14 rounded-2xl bg-brand active:scale-[.98] transition text-white text-lg font-extrabold flex items-center justify-center gap-2">
           <i data-lucide="check" class="w-6 h-6"></i><span>코스 저장</span>
         </button>
       </div>
@@ -512,13 +529,13 @@
         </button>
       </div>
       <div class="flex-1 overflow-y-auto px-5 py-4 space-y-5 safe-bottom">
-        <div class="rounded-2xl bg-orange-50 border border-orange-200 p-4">
-          <div class="flex items-center gap-2 text-orange-800 font-bold">
+        <div class="rounded-2xl bg-brand-light border border-brand-line p-4">
+          <div class="flex items-center gap-2 text-brand-dark font-bold">
             <i data-lucide="database" class="w-5 h-5"></i>
             <span>저장된 곳 <span id="statCount">0</span>곳</span>
           </div>
-          <p id="statBackup" class="text-sm text-orange-900/80 mt-1 font-medium"></p>
-          <p class="text-xs text-orange-900/70 mt-2 leading-relaxed">데이터와 사진은 이 기기 브라우저에만 저장됩니다. 기기 변경·캐시 삭제 전에 꼭 백업해 두세요. 백업 파일에는 사진도 함께 들어갑니다.</p>
+          <p id="statBackup" class="text-sm text-brand-dark/80 mt-1 font-medium"></p>
+          <p class="text-xs text-brand-dark/70 mt-2 leading-relaxed">데이터와 사진은 이 기기 브라우저에만 저장됩니다. 기기 변경·캐시 삭제 전에 꼭 백업해 두세요. 백업 파일에는 사진도 함께 들어갑니다.</p>
         </div>
 
         <div class="flex items-center justify-between gap-3 rounded-2xl border border-slate-200 px-4 py-3">
@@ -526,12 +543,12 @@
             <p class="font-bold text-slate-800">오른쪽 마스코트 보이기</p>
             <p class="text-xs text-slate-500 font-medium">카드를 가리면 꺼 두세요. 제목 옆 마스코트는 그대로 있어요.</p>
           </div>
-          <button type="button" id="btnFloatMascot" role="switch" aria-checked="true" aria-label="오른쪽 마스코트 보이기" class="relative w-14 h-8 rounded-full bg-orange-500 shrink-0"><span class="absolute top-1 left-7 w-6 h-6 rounded-full bg-white shadow"></span></button>
+          <button type="button" id="btnFloatMascot" role="switch" aria-checked="true" aria-label="오른쪽 마스코트 보이기" class="relative w-14 h-8 rounded-full bg-brand shrink-0"><span class="absolute top-1 left-7 w-6 h-6 rounded-full bg-white shadow"></span></button>
         </div>
 
         <div id="installBlock" class="space-y-2">
           <p class="text-sm font-bold text-slate-700">앱 설치</p>
-          <button id="btnInstall" class="relative w-full h-14 rounded-xl bg-orange-500 text-white font-bold flex items-center justify-center gap-2 active:scale-[.98] transition" aria-label="홈 화면에 추가">
+          <button id="btnInstall" class="relative w-full h-14 rounded-xl bg-brand text-white font-bold flex items-center justify-center gap-2 active:scale-[.98] transition" aria-label="홈 화면에 추가">
             <i data-lucide="smartphone" class="w-5 h-5"></i><span>홈 화면에 추가하기</span>
             <span id="installDot" class="hidden absolute top-2 right-3 w-3 h-3 rounded-full bg-white"></span>
           </button>
@@ -818,6 +835,9 @@ function normalize(o) {
     phone: str(o.phone, 30),
     memo: str(o.memo, 300),
     rating: clamp(parseInt(o.rating, 10) || 0, 0, 5),
+    // 방문 기록이 생기기 전에 저장한 곳은 '등록한 날 1번 다녀옴'으로 봄
+    visits: o.visits === undefined ? 1 : clamp(parseInt(o.visits, 10) || 0, 0, 9999),
+    lastVisit: o.visits === undefined ? (Number(o.createdAt) || Number(o.updatedAt) || null) : (Number(o.lastVisit) || null),
     photos: Array.isArray(o.photos) ? o.photos.filter(x => typeof x === 'string').slice(0, MAX_PHOTOS) : [],
     tags: {
       solo: type === 'food' ? one('solo', t.solo) : '',
@@ -889,7 +909,7 @@ let formSaved = false;
 let deferredInstall = null;
 
 function blankForm(type = 'food') {
-  return { type, tags: { solo: '', parking: '', breakfast: '', worker: [], cafe: [] }, rating: 0, photos: [], added: [], removed: [], geo: null };
+  return { type, tags: { solo: '', parking: '', breakfast: '', worker: [], cafe: [] }, rating: 0, photos: [], added: [], removed: [], geo: null, visits: 1, lastVisit: Date.now() };
 }
 
 /* =========================================================
@@ -902,7 +922,7 @@ function renderTypeTabs() {
   $('#typeTabs').innerHTML = tabs.map(([k, label, icon]) => {
     const on = state.type === k;
     return `<button data-type="${k}" role="tab" aria-selected="${on}" class="h-9 rounded-lg text-[15px] font-bold flex items-center justify-center gap-1.5 transition ${
-      on ? 'bg-white text-orange-600 shadow-sm' : 'text-slate-600'
+      on ? 'bg-white text-brand shadow-sm' : 'text-slate-600'
     }"><i data-lucide="${icon}" class="w-4 h-4"></i>${label}</button>`;
   }).join('');
 }
@@ -917,9 +937,9 @@ function renderRegionChips() {
     else areaCount[it.area] = (areaCount[it.area] || 0) + 1;
   });
   const badge = (n, on) => `<span class="text-xs font-extrabold rounded-full px-1.5 min-w-[1.25rem] ${
-    on ? 'bg-white/25 text-white' : (n ? 'bg-orange-100 text-orange-700' : 'bg-slate-100 text-slate-400')}">${n}</span>`;
+    on ? 'bg-white/25 text-white' : (n ? 'bg-brand-light text-brand' : 'bg-slate-100 text-slate-400')}">${n}</span>`;
   const btn = on => `h-11 rounded-xl text-[14px] font-bold border-2 transition flex items-center justify-center gap-0.5 px-1 min-w-0 ${
-    on ? 'bg-orange-500 border-orange-500 text-white shadow-sm' : 'bg-white border-slate-300 text-slate-800 active:bg-slate-100'}`;
+    on ? 'bg-brand border-brand text-white shadow-sm' : 'bg-white border-slate-300 text-slate-800 active:bg-slate-100'}`;
 
   const allOn = state.city === 'all';
   let html = `<button data-city="all" class="${btn(allOn)}">전체</button>`;
@@ -936,8 +956,8 @@ function renderRegionChips() {
   if (state.city === 'all' || !state.panel) { panel.classList.add('hidden'); panel.innerHTML = ''; return; }
   const c = CITIES[state.city];
   const chip0 = (name, n, on) => `<button data-area="${esc(name)}" class="h-9 px-2.5 rounded-full text-[14px] font-bold border transition flex items-center gap-1 ${
-    on ? 'bg-orange-500 border-orange-500 text-white' : n ? 'bg-white border-orange-300 text-slate-900' : 'bg-white/70 border-slate-200 text-slate-400'
-  }">${esc(name)}${n ? `<span class="text-[11px] font-extrabold ${on ? 'text-white' : 'text-orange-600'}">${n}</span>` : ''}</button>`;
+    on ? 'bg-brand border-brand text-white' : n ? 'bg-white border-brand-line text-slate-900' : 'bg-white/70 border-slate-200 text-slate-400'
+  }">${esc(name)}${n ? `<span class="text-[11px] font-extrabold ${on ? 'text-white' : 'text-brand'}">${n}</span>` : ''}</button>`;
   const chip = (name, n, on, value = name) => chip0(name, n, on).replace(`data-area="${esc(name)}"`, `data-area="${esc(value)}"`);
   const group = (title, list, counts) => `<p class="text-[12px] font-extrabold text-slate-500 mt-3 mb-1.5">${title}</p>
     <div class="flex flex-wrap gap-1.5">${list.map(a => chip(a, counts[a] || 0, state.area === a)).join('')}</div>`;
@@ -981,6 +1001,9 @@ function getFiltered() {
   }
   else if (state.sort === 'rating') list.sort((a, b) => b.rating - a.rating || b.updatedAt - a.updatedAt);
   else if (state.sort === 'name') list.sort((a, b) => a.name.localeCompare(b.name, 'ko'));
+  else if (state.sort === 'visits') list.sort((a, b) => b.visits - a.visits || (b.lastVisit || 0) - (a.lastVisit || 0));
+  // 오래 안 간 순: 가 본 곳 중 오래된 것부터, 아직 안 가 본 곳은 맨 뒤
+  else if (state.sort === 'stale') list.sort((a, b) => (a.lastVisit || Infinity) - (b.lastVisit || Infinity) || b.updatedAt - a.updatedAt);
   else list.sort((a, b) => b.updatedAt - a.updatedAt);
   return list;
 }
@@ -1028,7 +1051,7 @@ function cardHtml(it) {
         <div class="min-w-0">
           <div class="flex flex-wrap items-center gap-1 mb-1.5">
             <span class="inline-flex items-center gap-1 text-[12px] font-extrabold rounded-md px-2 py-0.5 ${T.badge}"><i data-lucide="${T.icon}" class="w-3.5 h-3.5"></i>${T.label}</span>
-            <span class="inline-flex items-center gap-1 text-[12px] font-extrabold text-orange-700 bg-orange-100 rounded-md px-2 py-0.5"><i data-lucide="map-pin" class="w-3.5 h-3.5"></i>${esc(locLabel(it))}</span>
+            <span class="inline-flex items-center gap-1 text-[12px] font-extrabold text-brand bg-brand-light rounded-md px-2 py-0.5"><i data-lucide="map-pin" class="w-3.5 h-3.5"></i>${esc(locLabel(it))}</span>
             ${it.sample ? `<span class="inline-flex text-[12px] font-extrabold text-sky-700 bg-sky-100 rounded-md px-2 py-0.5">예시</span>` : ''}
             ${state.sort === 'near' && state.here && isFinite(distCache.get(it.id)) ? `<span class="inline-flex items-center gap-1 text-[12px] font-extrabold text-sky-800 bg-sky-100 rounded-md px-2 py-0.5 tabular-nums"><i data-lucide="locate-fixed" class="w-3.5 h-3.5"></i>${fmtDist(distCache.get(it.id))}</span>` : ''}
           </div>
@@ -1041,12 +1064,17 @@ function cardHtml(it) {
 
       ${shown.length ? `<ul class="mt-3 space-y-1">${shown.map(m => `
         <li class="flex items-center gap-2 text-[15px] font-semibold text-slate-900">
-          <span class="w-1.5 h-1.5 rounded-full bg-orange-500 shrink-0"></span><span class="break-keep">${esc(m)}</span>
+          <span class="w-1.5 h-1.5 rounded-full bg-brand-orange shrink-0"></span><span class="break-keep">${esc(m)}</span>
         </li>`).join('')}${more > 0 ? `<li class="text-sm text-slate-500 font-semibold pl-3.5">외 ${more}개 메뉴</li>` : ''}</ul>` : ''}
 
       ${tags ? `<div class="flex flex-wrap gap-1.5 mt-3">${tags}</div>` : ''}
 
       ${it.memo ? `<p class="mt-3 text-[14px] text-slate-700 bg-amber-50 border-l-4 border-amber-400 rounded-r-lg px-3 py-2 font-medium break-keep">${esc(it.memo)}</p>` : ''}
+      <div class="mt-3 flex items-center justify-between gap-2">
+        <span class="min-w-0 text-[13px] font-bold ${it.visits ? 'text-brand' : 'text-slate-500'} flex items-center gap-1"><i data-lucide="footprints" class="w-4 h-4"></i><span class="truncate">${visitText(it)}</span></span>
+        <button type="button" data-action="visit" data-id="${esc(it.id)}" class="shrink-0 h-10 px-3 rounded-xl font-bold text-[14px] flex items-center gap-1 transition ${
+          visitedToday(it) ? 'bg-brand-light text-brand' : 'border-2 border-brand text-brand bg-white active:bg-brand-light'}"><i data-lucide="${visitedToday(it) ? 'check' : 'check-check'}" class="w-4 h-4"></i>${visitedToday(it) ? '오늘 기록됨' : '다녀왔어요'}</button>
+      </div>
     </div>
 
     <div class="grid grid-cols-5 gap-1.5 px-3 pb-3">
@@ -1079,7 +1107,7 @@ function renderList() {
   const smallBtn = 'h-9 px-2.5 rounded-lg text-[13px] font-bold flex items-center gap-1 shrink-0';
   $('#resultInfo').innerHTML = (items.length
     ? `<div class="flex items-center gap-2 flex-wrap">
-        ${list.length >= 2 ? `<button type="button" data-action="pick" class="${smallBtn} bg-orange-500 text-white"><i data-lucide="dices" class="w-4 h-4"></i>골라줘</button>` : ''}
+        ${list.length >= 2 ? `<button type="button" data-action="pick" class="${smallBtn} bg-brand-orange text-white"><i data-lucide="dices" class="w-4 h-4"></i>골라줘</button>` : ''}
         ${state.sort === 'near' ? `<button type="button" data-action="relocate" class="${smallBtn} bg-sky-50 text-sky-700 border border-sky-200"><i data-lucide="locate-fixed" class="w-4 h-4"></i>다시 찾기</button>` : ''}
         <span class="min-w-0">${state.city === 'all' ? '전체 지역' : esc(state.area || CITIES[state.city].label)}${typeLabel} · ${list.length}곳${filtering && list.length !== pool ? ` (전체 ${pool}곳)` : ''}${state.sort === 'near' && state.here ? `<span class="block text-[12px] text-sky-700">현위치 기준 직선거리</span>` : ''}</span>
       </div>`
@@ -1088,12 +1116,12 @@ function renderList() {
   if (!items.length) {
     $('#list').innerHTML = `
       <div class="text-center py-14 px-6 bg-white rounded-2xl border-2 border-dashed border-slate-300">
-        <div class="w-16 h-16 mx-auto rounded-2xl bg-orange-100 text-orange-600 flex items-center justify-center mb-4">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-brand-light text-brand flex items-center justify-center mb-4">
           <i data-lucide="chef-hat" class="w-9 h-9"></i>
         </div>
         <p class="text-lg font-extrabold">아직 저장한 곳이 없어요</p>
         <p class="text-slate-600 mt-1 font-medium">현장에서 괜찮았던 식당·카페를<br />사진과 함께 30초 만에 기록해 보세요.</p>
-        <button data-action="add" class="mt-5 h-12 px-6 rounded-xl bg-orange-500 text-white font-bold inline-flex items-center gap-2">
+        <button data-action="add" class="mt-5 h-12 px-6 rounded-xl bg-brand text-white font-bold inline-flex items-center gap-2">
           <i data-lucide="plus" class="w-5 h-5"></i>첫 단골집 등록
         </button>
       </div>`;
@@ -1125,7 +1153,7 @@ function renderPager(pages, total, from) {
     dir < 0 ? `<i data-lucide="${icon}" class="w-5 h-5"></i>${label}` : `${label}<i data-lucide="${icon}" class="w-5 h-5"></i>`}</button>`;
   el.innerHTML = `${b(-1, '이전', 'chevron-left', state.page === 1)}
     <div class="text-center leading-tight">
-      <p class="text-[17px] font-extrabold tabular-nums"><span class="text-orange-600">${state.page}</span> / ${pages}</p>
+      <p class="text-[17px] font-extrabold tabular-nums"><span class="text-brand">${state.page}</span> / ${pages}</p>
       <p class="text-xs font-semibold text-slate-500 tabular-nums">${from + 1}–${Math.min(from + PAGE_SIZE, total)}번째 · 총 ${total}곳</p>
     </div>
     ${b(1, '다음', 'chevron-right', state.page === pages)}`;
@@ -1227,7 +1255,7 @@ function renderFormType() {
   $('#formType').innerHTML = Object.entries(TYPES).map(([k, T]) => {
     const on = form.type === k;
     return `<button type="button" data-form-type="${k}" aria-pressed="${on}" class="h-12 rounded-xl border-2 font-extrabold text-[16px] flex items-center justify-center gap-2 transition ${
-      on ? 'bg-orange-500 border-orange-500 text-white' : 'bg-white border-slate-300 text-slate-800 active:bg-slate-100'
+      on ? 'bg-brand border-brand text-white' : 'bg-white border-slate-300 text-slate-800 active:bg-slate-100'
     }"><i data-lucide="${T.icon}" class="w-5 h-5"></i>${T.label}</button>`;
   }).join('');
   const T = TYPES[form.type];
@@ -1246,7 +1274,7 @@ function renderFormTags() {
           const on = g.type === 'multi' ? form.tags[g.key].includes(o.v) : form.tags[g.key] === o.v;
           return `<button type="button" data-tag-group="${g.key}" data-tag="${o.v}" aria-pressed="${on}"
             class="h-11 px-3.5 rounded-xl border-2 text-[15px] font-bold flex items-center gap-1.5 transition ${
-              on ? 'bg-orange-500 border-orange-500 text-white' : 'bg-white border-slate-300 text-slate-800 active:bg-slate-100'
+              on ? 'bg-brand border-brand text-white' : 'bg-white border-slate-300 text-slate-800 active:bg-slate-100'
             }"><i data-lucide="${on ? 'check' : o.icon}" class="w-4 h-4"></i>${o.t}</button>`;
         }).join('')}
       </div>
@@ -1274,14 +1302,40 @@ function renderFormPhotos() {
       </button>
     </div>`).join('');
   const add = form.photos.length < MAX_PHOTOS ? `
-    <label for="photoCam" tabindex="0" class="${tile} bg-orange-50 border-2 border-dashed border-orange-300 text-orange-700"><i data-lucide="camera" class="w-6 h-6"></i>촬영</label>
+    <label for="photoCam" tabindex="0" class="${tile} bg-brand-light border-2 border-dashed border-brand-line text-brand"><i data-lucide="camera" class="w-6 h-6"></i>촬영</label>
     <label for="photoPick" tabindex="0" class="${tile} bg-slate-50 border-2 border-dashed border-slate-300 text-slate-700"><i data-lucide="image-plus" class="w-6 h-6"></i>앨범</label>` : '';
   box.innerHTML = thumbs + add;
   $('#photoCount').textContent = `(${form.photos.length}/${MAX_PHOTOS})`;
   hydratePhotos(box);
 }
 
-function refreshFormDynamic() { renderFormType(); renderFormTags(); renderStarInput(); renderFormPhotos(); refreshIcons(); }
+function renderVisitInput() {
+  $('#visitCount').textContent = `${form.visits}번`;
+  $('#visitLast').textContent = form.visits && form.lastVisit ? `마지막 ${visitAgo(form.lastVisit)}` : (form.visits ? '' : '가고 싶은 곳');
+}
+function refreshFormDynamic() { renderFormType(); renderFormTags(); renderStarInput(); renderVisitInput(); renderFormPhotos(); refreshIcons(); }
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-visit]'); if (!b) return;
+  const d = Number(b.dataset.visit);
+  form.visits = clamp(form.visits + d, 0, 9999);
+  if (d > 0) form.lastVisit = Date.now();
+  if (!form.visits) form.lastVisit = null;
+  renderVisitInput();
+});
+
+/* 방문 기록 표시: 오늘 / 어제 / 5일 전 / 2달 전 */
+function visitAgo(ts) {
+  if (!ts) return '';
+  const day = t => { const d = new Date(t); return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(); };
+  const n = Math.round((day(Date.now()) - day(ts)) / 86400000);
+  if (n <= 0) return '오늘';
+  if (n === 1) return '어제';
+  if (n < 30) return `${n}일 전`;
+  if (n < 365) return `${Math.floor(n / 30)}달 전`;
+  return `${Math.floor(n / 365)}년 전`;
+}
+const visitedToday = it => it.lastVisit && visitAgo(it.lastVisit) === '오늘';
+const visitText = it => it.visits ? `${it.visits}번 다녀옴 · ${visitAgo(it.lastVisit) || '날짜 모름'}` : '아직 안 가 봤어요';
 
 $('#formType').addEventListener('click', e => {
   const b = e.target.closest('[data-form-type]'); if (!b) return;
@@ -1353,7 +1407,7 @@ function openForm(id = null) {
   const defType = state.type === 'cafe' ? 'cafe' : 'food';
   form = it
     ? { type: it.type, tags: JSON.parse(JSON.stringify(it.tags)), rating: it.rating, photos: [...it.photos], added: [], removed: [],
-        geo: it.lat != null ? { lat: it.lat, lng: it.lng, acc: null } : null }
+        geo: it.lat != null ? { lat: it.lat, lng: it.lng, acc: null } : null, visits: it.visits, lastVisit: it.lastVisit }
     : blankForm(defType);
   $('#formTitle').textContent = it ? '수정하기' : '새로 등록';
   $('#submitLabel').textContent = it ? '수정 완료' : '저장하기';
@@ -1495,7 +1549,7 @@ function renderPlaces(list) {
   box.innerHTML = `<p class="text-[13px] font-extrabold text-slate-700 mb-1.5">혹시 이 가게인가요? 누르면 이름이 들어가요</p>
     <div class="flex flex-col gap-1.5">${list.map((p, i) => `
       <button type="button" data-place="${i}" class="w-full min-h-[44px] px-3 py-2 rounded-xl bg-white border-2 border-slate-200 text-left flex items-center gap-2 active:bg-slate-50">
-        <i data-lucide="${isCafeKind(p.kind) ? 'coffee' : 'utensils'}" class="w-4 h-4 text-orange-600"></i>
+        <i data-lucide="${isCafeKind(p.kind) ? 'coffee' : 'utensils'}" class="w-4 h-4 text-brand"></i>
         <span class="flex-1 min-w-0 font-bold text-[15px] truncate">${esc(p.name)}</span>
         <span class="shrink-0 text-xs font-bold text-slate-500 tabular-nums">${p.d < 9999 ? p.d + 'm' : ''}</span>
       </button>`).join('')}</div>`;
@@ -1513,7 +1567,7 @@ $('#geoPlaces').addEventListener('click', e => {
   if (p.phone && !$('#fPhone').value.trim()) $('#fPhone').value = p.phone.replace(/^\+82[\s-]?/, '0');
   if (p.lat != null) form.geo = { lat: p.lat, lng: p.lng, acc: form.geo ? form.geo.acc : null };
   refreshFormDynamic();
-  $('#geoPlaces').querySelectorAll('[data-place]').forEach(x => x.classList.toggle('border-orange-500', x === b));
+  $('#geoPlaces').querySelectorAll('[data-place]').forEach(x => x.classList.toggle('border-brand', x === b));
   toast(`${p.name} 선택`);
 });
 
@@ -1589,6 +1643,8 @@ $('#placeForm').addEventListener('submit', e => {
     phone: $('#fPhone').value,
     memo: $('#fMemo').value,
     rating: form.rating,
+    visits: form.visits,
+    lastVisit: form.visits ? form.lastVisit : null,
     tags: form.tags,
     photos: form.photos,
     lat: form.geo ? form.geo.lat : null,
@@ -1725,6 +1781,13 @@ document.addEventListener('click', e => {
   const { action, id } = b.dataset;
   if (action === 'relocate') locateForList();
   else if (action === 'pick') pickToday();
+  else if (action === 'visit') {
+    const it = items.find(x => x.id === id); if (!it) return;
+    if (visitedToday(it)) { toast('오늘은 이미 기록했어요. 횟수를 고치려면 카드를 눌러 수정하세요'); return; }
+    it.visits = (it.visits || 0) + 1; it.lastVisit = Date.now(); it.updatedAt = Date.now();
+    saveItems(); renderList(); refreshIcons();
+    toast(`${it.name} ${it.visits}번째 방문 기록`);
+  }
   else if (action === 'edit') openForm(id);
   else if (action === 'add') openForm();
   else if (action === 'photos') openViewer(id);
@@ -1873,12 +1936,12 @@ function renderCourses() {
   if (!courses.length && items.length < 2) { el.classList.add('hidden'); el.innerHTML = ''; return; }
   el.classList.remove('hidden');
   const head = `<div class="flex items-center justify-between mb-2">
-      <h2 class="text-[16px] font-extrabold flex items-center gap-1.5"><i data-lucide="route" class="w-5 h-5 text-orange-600"></i>내 코스${courses.length ? `<span class="text-sm font-bold text-slate-400">${courses.length}</span>` : ''}</h2>
-      <button type="button" data-caction="new" class="h-9 px-3 rounded-lg bg-orange-50 border border-orange-200 text-orange-700 text-sm font-bold flex items-center gap-1 active:bg-orange-100"><i data-lucide="plus" class="w-4 h-4"></i>새 코스</button>
+      <h2 class="text-[16px] font-extrabold flex items-center gap-1.5"><i data-lucide="route" class="w-5 h-5 text-brand"></i>내 코스${courses.length ? `<span class="text-sm font-bold text-slate-400">${courses.length}</span>` : ''}</h2>
+      <button type="button" data-caction="new" class="h-9 px-3 rounded-lg bg-brand-light border border-brand-line text-brand text-sm font-bold flex items-center gap-1 active:bg-brand-light"><i data-lucide="plus" class="w-4 h-4"></i>새 코스</button>
     </div>`;
   if (!courses.length) {
-    el.innerHTML = head + `<button type="button" data-caction="new" class="w-full rounded-2xl border-2 border-dashed border-orange-300 bg-white px-4 py-3 text-left flex items-center gap-3 active:bg-orange-50">
-        <span class="w-11 h-11 rounded-xl bg-orange-100 text-orange-600 flex items-center justify-center shrink-0"><i data-lucide="waypoints" class="w-6 h-6"></i></span>
+    el.innerHTML = head + `<button type="button" data-caction="new" class="w-full rounded-2xl border-2 border-dashed border-brand-line bg-white px-4 py-3 text-left flex items-center gap-3 active:bg-brand-light">
+        <span class="w-11 h-11 rounded-xl bg-brand-light text-brand flex items-center justify-center shrink-0"><i data-lucide="waypoints" class="w-6 h-6"></i></span>
         <span class="min-w-0"><span class="block font-extrabold text-[15px]">저장한 곳을 이어서 코스로</span>
         <span class="block text-[13px] text-slate-600 font-medium break-keep">"애월 해장국 → 바다 카페"처럼 묶어 두면 거리와 길찾기가 한 번에 나와요</span></span>
       </button>`;
@@ -1898,7 +1961,7 @@ function renderCourses() {
       <span class="block p-2.5">
         <span class="block font-extrabold text-[15px] leading-snug truncate">${esc(c.name)}</span>
         <span class="block text-[12px] text-slate-500 font-semibold truncate mt-0.5">${names || '담긴 곳 없음'}</span>
-        ${sum.known ? `<span class="block text-[12px] text-orange-700 font-bold mt-1 tabular-nums">약 ${fmtDist(sum.road)} · 차로 ${sum.drive}분</span>` : ''}
+        ${sum.known ? `<span class="block text-[12px] text-brand font-bold mt-1 tabular-nums">약 ${fmtDist(sum.road)} · 차로 ${sum.drive}분</span>` : ''}
       </span>
     </button>`;
   }).join('')}</div>`;
@@ -1925,7 +1988,7 @@ function renderCourseView() {
   const leg = (a, b) => {
     const l = legInfo(a, b);
     return `<li class="relative pl-12 py-1.5">
-      <span class="absolute left-[19px] top-0 bottom-0 border-l-2 border-dashed border-orange-300"></span>
+      <span class="absolute left-[19px] top-0 bottom-0 border-l-2 border-dashed border-brand-line"></span>
       <a href="${kakaoLeg(a, b)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg bg-yellow-50 text-yellow-900 border border-yellow-200 text-[13px] font-bold active:bg-yellow-100">
         <i data-lucide="car" class="w-4 h-4"></i>${l ? `<span class="tabular-nums">약 ${fmtDist(l.road)} · 차로 ${l.drive}분${l.walk <= 20 ? ` · 걸어서 ${l.walk}분` : ''}</span>` : '<span>이 구간 길찾기</span>'}
         <i data-lucide="chevron-right" class="w-4 h-4"></i>
@@ -1933,12 +1996,12 @@ function renderCourseView() {
     </li>`;
   };
   const stop = (p, i) => `<li class="relative pl-12">
-      ${i < st.length - 1 ? '<span class="absolute left-[19px] top-10 bottom-0 border-l-2 border-orange-300"></span>' : ''}
-      <span class="absolute left-0 top-1 w-10 h-10 rounded-full bg-orange-500 text-white font-black text-lg flex items-center justify-center tabular-nums shadow-sm">${i + 1}</span>
+      ${i < st.length - 1 ? '<span class="absolute left-[19px] top-10 bottom-0 border-l-2 border-brand-line"></span>' : ''}
+      <span class="absolute left-0 top-1 w-10 h-10 rounded-full bg-brand text-white font-black text-lg flex items-center justify-center tabular-nums shadow-sm">${i + 1}</span>
       <div class="rounded-2xl border border-slate-200 bg-white p-3 flex gap-3">
         ${p.photos.length ? `<span class="w-16 h-16 rounded-xl overflow-hidden bg-slate-200 shrink-0" data-photo-wrap><img data-photo-id="${esc(p.photos[0])}" alt="" class="w-full h-full object-cover" /></span>` : ''}
         <div class="min-w-0 flex-1">
-          <p class="text-[12px] font-extrabold text-orange-700 flex items-center gap-1"><i data-lucide="${TYPES[p.type].icon}" class="w-3.5 h-3.5"></i>${TYPES[p.type].label} · ${esc(locLabel(p))}</p>
+          <p class="text-[12px] font-extrabold text-brand flex items-center gap-1"><i data-lucide="${TYPES[p.type].icon}" class="w-3.5 h-3.5"></i>${TYPES[p.type].label} · ${esc(locLabel(p))}</p>
           <p class="font-extrabold text-[16px] leading-snug break-keep">${esc(p.name)}</p>
           ${firstMenu(p) ? `<p class="text-[13px] text-slate-600 font-semibold truncate">${esc(firstMenu(p))}</p>` : ''}
           <div class="flex gap-1.5 mt-2">
@@ -1950,9 +2013,9 @@ function renderCourseView() {
     </li>`;
   const missing = st.filter(p => !hasXY(p)).length;
   $('#courseBody').innerHTML = `
-    <div class="rounded-2xl bg-orange-50 border border-orange-200 px-4 py-3 mb-4">
-      <p class="font-extrabold text-orange-900 tabular-nums">${st.length}곳${sum.known ? ` · 총 약 ${fmtDist(sum.road)} · 차로 약 ${sum.drive}분` : ''}</p>
-      <p class="text-[12px] text-orange-900/70 font-medium mt-0.5">${sum.known ? '직선거리로 어림한 값이에요. 정확한 시간은 길찾기에서 확인하세요.' : '현위치로 저장한 곳끼리는 거리와 시간이 표시돼요.'}${missing && sum.known ? ` 위치 없는 곳 ${missing}곳은 빼고 계산했어요.` : ''}</p>
+    <div class="rounded-2xl bg-brand-light border border-brand-line px-4 py-3 mb-4">
+      <p class="font-extrabold text-brand-dark tabular-nums">${st.length}곳${sum.known ? ` · 총 약 ${fmtDist(sum.road)} · 차로 약 ${sum.drive}분` : ''}</p>
+      <p class="text-[12px] text-brand-dark/70 font-medium mt-0.5">${sum.known ? '직선거리로 어림한 값이에요. 정확한 시간은 길찾기에서 확인하세요.' : '현위치로 저장한 곳끼리는 거리와 시간이 표시돼요.'}${missing && sum.known ? ` 위치 없는 곳 ${missing}곳은 빼고 계산했어요.` : ''}</p>
       ${c.memo ? `<p class="mt-2 text-[14px] text-slate-800 font-medium break-keep">${esc(c.memo)}</p>` : ''}
     </div>
     ${st.length ? `<ol>${st.map((p, i) => stop(p, i) + (i < st.length - 1 ? leg(p, st[i + 1]) : '')).join('')}</ol>`
@@ -2003,8 +2066,8 @@ function renderCourseEditor() {
   const sel = courseDraft.stops.map(placeById).filter(Boolean);
   $('#cCount').textContent = `(${sel.length}/${MAX_STOPS})`;
   $('#cStops').innerHTML = sel.length ? sel.map((p, i) => `
-    <li class="flex items-center gap-2 rounded-xl border-2 border-orange-200 bg-orange-50/60 pl-2 pr-1 py-1">
-      <span class="w-8 h-8 rounded-full bg-orange-500 text-white font-black flex items-center justify-center shrink-0 tabular-nums">${i + 1}</span>
+    <li class="flex items-center gap-2 rounded-xl border-2 border-brand-line bg-brand-light/60 pl-2 pr-1 py-1">
+      <span class="w-8 h-8 rounded-full bg-brand text-white font-black flex items-center justify-center shrink-0 tabular-nums">${i + 1}</span>
       <span class="flex-1 min-w-0">
         <span class="block font-bold text-[15px] truncate">${esc(p.name)}</span>
         <span class="block text-[12px] text-slate-500 font-semibold truncate">${TYPES[p.type].label} · ${esc(locLabel(p))}${i > 0 && legInfo(sel[i - 1], p) ? ` · 앞에서 ${fmtDist(legInfo(sel[i - 1], p).road)}` : ''}</span>
@@ -2035,7 +2098,7 @@ function renderCourseEditor() {
           <span class="block font-bold text-[15px] truncate">${esc(p.name)}</span>
           <span class="block text-[12px] text-slate-500 font-semibold truncate">${TYPES[p.type].label} · ${esc(locLabel(p))}</span>
         </span>
-        ${d != null ? `<span class="shrink-0 text-[12px] font-bold text-orange-700 tabular-nums">${fmtDist(d * 1.3)}</span>` : ''}
+        ${d != null ? `<span class="shrink-0 text-[12px] font-bold text-brand tabular-nums">${fmtDist(d * 1.3)}</span>` : ''}
       </button>`).join('');
   refreshIcons();
 }
@@ -2111,7 +2174,12 @@ function choosePlace() {
   let list = getFiltered();
   if (list.length > 1) list = list.filter(x => x.id !== lastPickId);
   // 별점이 높을수록 조금 더 잘 뽑힘
-  const w = list.map(x => 1 + (x.rating || 0));
+  const w = list.map(x => {
+    let v = 1 + (x.rating || 0);
+    if (!x.lastVisit || Date.now() - x.lastVisit > 7 * 86400000) v += 1;
+    if (visitedToday(x)) v *= 0.3;
+    return v;
+  });
   let r = Math.random() * w.reduce((a, b) => a + b, 0);
   for (let i = 0; i < list.length; i++) { r -= w[i]; if (r <= 0) return list[i]; }
   return list[list.length - 1];
@@ -2122,10 +2190,11 @@ function renderPick(it) {
   const tags = [it.tags.solo, it.tags.parking, it.tags.breakfast, ...it.tags.worker, ...it.tags.cafe].filter(Boolean).map(tagChip).join('');
   $('#pickBody').innerHTML = `
     ${it.photos.length ? `<div class="rounded-2xl overflow-hidden bg-slate-200 aspect-[2/1] mb-3" data-photo-wrap><img data-photo-id="${esc(it.photos[0])}" alt="" class="w-full h-full object-cover" /></div>` : ''}
-    <p class="text-[13px] font-extrabold text-orange-700 flex items-center gap-1"><i data-lucide="${T.icon}" class="w-4 h-4"></i>${T.label} · ${esc(locLabel(it))}${state.sort === 'near' && state.here && isFinite(distCache.get(it.id)) ? ` · ${fmtDist(distCache.get(it.id))}` : ''}</p>
+    <p class="text-[13px] font-extrabold text-brand flex items-center gap-1"><i data-lucide="${T.icon}" class="w-4 h-4"></i>${T.label} · ${esc(locLabel(it))}${state.sort === 'near' && state.here && isFinite(distCache.get(it.id)) ? ` · ${fmtDist(distCache.get(it.id))}` : ''}</p>
     <p class="text-[26px] font-black leading-tight break-keep mt-1">${esc(it.name)}</p>
     ${it.rating ? `<div class="flex mt-1">${starsHtml(it.rating)}</div>` : ''}
-    ${menus.length ? `<ul class="mt-3 space-y-1">${menus.map(m => `<li class="flex items-center gap-2 text-[16px] font-semibold"><span class="w-1.5 h-1.5 rounded-full bg-orange-500 shrink-0"></span><span class="break-keep">${esc(m)}</span></li>`).join('')}</ul>` : ''}
+    <p class="mt-1 text-[13px] font-bold text-brand flex items-center gap-1"><i data-lucide="footprints" class="w-4 h-4"></i>${visitText(it)}</p>
+    ${menus.length ? `<ul class="mt-3 space-y-1">${menus.map(m => `<li class="flex items-center gap-2 text-[16px] font-semibold"><span class="w-1.5 h-1.5 rounded-full bg-brand-orange shrink-0"></span><span class="break-keep">${esc(m)}</span></li>`).join('')}</ul>` : ''}
     ${tags ? `<div class="flex flex-wrap gap-1.5 mt-3">${tags}</div>` : ''}
     ${it.memo ? `<p class="mt-3 text-[14px] text-slate-700 bg-amber-50 border-l-4 border-amber-400 rounded-r-lg px-3 py-2 font-medium break-keep">${esc(it.memo)}</p>` : ''}
     <button type="button" data-action="pick-detail" class="mt-4 h-10 px-3 rounded-lg bg-slate-100 text-slate-700 text-sm font-bold inline-flex items-center gap-1"><i data-lucide="file-text" class="w-4 h-4"></i>자세히 보기·수정</button>`;
@@ -2158,7 +2227,7 @@ function applyFloatMascot() {
   const sw = $('#btnFloatMascot');
   if (sw) {
     sw.setAttribute('aria-checked', String(on));
-    sw.className = `relative w-14 h-8 rounded-full transition shrink-0 ${on ? 'bg-orange-500' : 'bg-slate-300'}`;
+    sw.className = `relative w-14 h-8 rounded-full transition shrink-0 ${on ? 'bg-brand' : 'bg-slate-300'}`;
     sw.firstElementChild.className = `absolute top-1 w-6 h-6 rounded-full bg-white shadow transition-all ${on ? 'left-7' : 'left-1'}`;
   }
 }
