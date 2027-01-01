@@ -14,7 +14,7 @@
 <link rel="manifest" href="manifest.webmanifest" />
 <link rel="apple-touch-icon" href="icon-180.png" />
 <link rel="icon" type="image/png" href="icon-192.png" />
-<script src="/v.js" data-v="v19" defer></script>
+<script src="/v.js" data-v="v20" defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" />
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
@@ -2433,7 +2433,7 @@ function setupServiceWorker() {
   }
   navigator.serviceWorker.register('./sw.js')
     .then(() => { status.textContent = '오프라인 모드: 활성화됨 ✓'; })
-    .catch(() => { status.textContent = '오프라인 모드: sw.js 파일을 index.html과 같은 폴더에 두면 활성화됩니다.'; });
+    .catch(() => { status.textContent = '오프라인 모드: 이 브라우저에서는 켜지지 않았어요. 인터넷이 될 때는 그대로 쓸 수 있고, 아이폰 홈 화면 앱에서는 켜집니다.'; });
 }
 
 /* =========================================================
